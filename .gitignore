@@ -1,0 +1,7 @@
+*.[hH][eE][iI][cC]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+out/
+__pycache__/
+.DS_Store
