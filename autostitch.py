@@ -11,10 +11,12 @@ cv2.setNumThreads(1)
 np.seterr(divide='ignore', invalid='ignore')
 pillow_heif.register_heif_opener()
 OUT = 'out'
-os.makedirs(OUT, exist_ok=True)
 
 FOCAL35_DEFAULT = 70.0
-BALL_R_MIN, BALL_R_MAX, BALL_MARGIN = 1 / 8, 1 / 3, 0.2
+BALL_R_MIN, BALL_R_MAX, BALL_MARGIN = 1 / 8, 0.4, 0.2
+FIT_SKIP_TOP_DEG, FIT_SKIP_BOTTOM_DEG = 26.0, 55.0
+POLE_MASK_TOP, POLE_MASK_BOTTOM = 0.86, 0.70
+BALL_CANDIDATES, BALL_SUPPORT_TOL, BALL_MIN_SUPPORT = 15, 0.015, 0.25
 MIN_PAIR_INLIERS = 8
 VIEW_S, VIEW_FOV, VIEW_STEP = 640, 70.0, 10
 PYR_LEVELS = (0, 1)
@@ -27,43 +29,78 @@ BA_MAX_RMS = 3.0
 
 
 def load(path):
+    if path.lower().endswith('.dng'):
+        import rawpy, exifread
+        with open(path, 'rb') as fh:
+            f35 = exifread.process_file(fh, details=False).get('EXIF FocalLengthIn35mmFilm')
+        with rawpy.imread(path) as raw:
+            rgb = raw.postprocess(use_camera_wb=True, output_bps=8)
+        return cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), float(str(f35)) if f35 else None
     im = Image.open(path)
     f35 = im.getexif().get_ifd(0x8769).get(41989)
     im = ImageOps.exif_transpose(im).convert('RGB')
     return cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR), float(f35) if f35 else None
 
 
-def find_ball(im):
-    s = 4
-    g = cv2.GaussianBlur(cv2.cvtColor(cv2.resize(im, None, fx=1 / s, fy=1 / s, interpolation=cv2.INTER_AREA),
-                                      cv2.COLOR_BGR2GRAY), (5, 5), 1.5)
-    c = cv2.HoughCircles(g, cv2.HOUGH_GRADIENT, dp=1, minDist=10000, param1=60, param2=25,
-                         minRadius=int(g.shape[1] * BALL_R_MIN), maxRadius=int(g.shape[1] * BALL_R_MAX))
-    if c is None:
-        raise ValueError('no ball found')
-    cx, cy, R = [v * s for v in c[0][0]]
-    h, w = im.shape[:2]
-    if min(cx, cy, w - cx, h - cy) < R * (1 + BALL_MARGIN):
-        raise ValueError(f'ball too close to the image border (needs {BALL_MARGIN:.0%} of radius clearance)')
-    G = cv2.GaussianBlur(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32), (0, 0), 2)
-    gx, gy = cv2.Sobel(G, cv2.CV_32F, 1, 0), cv2.Sobel(G, cv2.CV_32F, 0, 1)
+def refine_circle(G, gx, gy, cx, cy, R):
     pts = []
     for a in np.linspace(0, 2 * np.pi, 720, endpoint=False):
-        if abs(np.angle(np.exp(1j * (a + np.pi / 2)))) < 0.45:
+        if abs(np.angle(np.exp(1j * (a + np.pi / 2)))) < np.radians(FIT_SKIP_TOP_DEG):
+            continue
+        if abs(np.angle(np.exp(1j * (a - np.pi / 2)))) < np.radians(FIT_SKIP_BOTTOM_DEG):
             continue
         rr = np.arange(R * 0.85, R * 1.15)
-        xs, ys = (cx + rr * np.cos(a)).astype(int), (cy + rr * np.sin(a)).astype(int)
+        xs = np.clip(cx + rr * np.cos(a), 0, G.shape[1] - 1).astype(int)
+        ys = np.clip(cy + rr * np.sin(a), 0, G.shape[0] - 1).astype(int)
         m = np.abs(gx[ys, xs] * np.cos(a) + gy[ys, xs] * np.sin(a))
         pts.append((xs[np.argmax(m)], ys[np.argmax(m)]))
     P = np.array(pts, float)
-    for _ in range(3):
-        A = np.c_[2 * P, np.ones(len(P))]
-        sol = np.linalg.lstsq(A, (P ** 2).sum(1), rcond=None)[0]
-        c0 = sol[:2]
-        R0 = np.sqrt(sol[2] + c0 @ c0)
-        res = np.abs(np.linalg.norm(P - c0, axis=1) - R0)
-        P = P[res <= np.percentile(res, 80) + 1]
-    return float(c0[0]), float(c0[1]), float(R0)
+    rng = np.random.default_rng(SEED)
+    best = None
+    for _ in range(1000):
+        a, b, c = P[rng.choice(len(P), 3, replace=False)]
+        A = 2 * np.array([b - a, c - a])
+        if abs(np.linalg.det(A)) < 1e-6:
+            continue
+        c0 = np.linalg.solve(A, [b @ b - a @ a, c @ c - a @ a])
+        R0 = np.linalg.norm(a - c0)
+        if not 0.8 * R < R0 < 1.2 * R:
+            continue
+        inl = np.abs(np.linalg.norm(P - c0, axis=1) - R0) < BALL_SUPPORT_TOL * R0
+        if best is None or inl.sum() > best.sum():
+            best = inl
+    if best is None:
+        return cx, cy, R, 0.0
+    Q = P[best]
+    sol = np.linalg.lstsq(np.c_[2 * Q, np.ones(len(Q))], (Q ** 2).sum(1), rcond=None)[0]
+    c0 = sol[:2]
+    R0 = np.sqrt(sol[2] + c0 @ c0)
+    return float(c0[0]), float(c0[1]), float(R0), float(best.mean())
+
+
+def find_ball(im):
+    s = 4
+    h, w = im.shape[:2]
+    g = cv2.GaussianBlur(cv2.cvtColor(cv2.resize(im, None, fx=1 / s, fy=1 / s, interpolation=cv2.INTER_AREA),
+                                      cv2.COLOR_BGR2GRAY), (5, 5), 1.5)
+    rmin, rmax = int(g.shape[1] * BALL_R_MIN), int(g.shape[1] * BALL_R_MAX)
+    c = cv2.HoughCircles(g, cv2.HOUGH_GRADIENT, dp=1, minDist=rmin, param1=60, param2=25, minRadius=rmin, maxRadius=rmax)
+    if c is None:
+        raise ValueError('no ball found')
+    G = cv2.GaussianBlur(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32), (0, 0), 2)
+    gx, gy = cv2.Sobel(G, cv2.CV_32F, 1, 0), cv2.Sobel(G, cv2.CV_32F, 0, 1)
+    best = None
+    for x, y, r in c[0][:BALL_CANDIDATES]:
+        x, y, r = x * s, y * s, r * s
+        if min(x, y, w - x, h - y) < r * (1 + BALL_MARGIN):
+            continue
+        cx, cy, R, sup = refine_circle(G, gx, gy, x, y, r)
+        if sup >= BALL_MIN_SUPPORT and min(cx, cy, w - cx, h - cy) >= R * (1 + BALL_MARGIN):
+            best = (cx, cy, R, sup)
+            break
+    if best is None:
+        raise ValueError(f'no circle with clean edges found fully inside the frame (needs {BALL_MARGIN:.0%} of radius clearance from every border)')
+    return best[:3]
 
 
 class Ball:
@@ -93,7 +130,7 @@ class Ball:
         mx = self.f * P[..., 0] / P[..., 2] + self.pp[0]
         my = self.f * P[..., 1] / P[..., 2] + self.pp[1]
         w = np.clip((ci - 0.22) / 0.78, 0, 1) ** p
-        w[-n[..., 1] > 0.86] = 0
+        w[(-n[..., 1] > POLE_MASK_TOP) | (n[..., 1] > POLE_MASK_BOTTOM)] = 0
         return mx.astype(np.float32), my.astype(np.float32), w.astype(np.float32)
 
     def sample(self, d, p=2):
@@ -217,6 +254,18 @@ def pair_correspondences(VF, a, b):
     return best
 
 
+def connected(names, edges):
+    seen, todo = {names[0]}, [names[0]]
+    while todo:
+        a = todo.pop()
+        for u, v in edges:
+            for x, y in ((u, v), (v, u)):
+                if x == a and y not in seen:
+                    seen.add(y)
+                    todo.append(y)
+    return len(seen) == len(names)
+
+
 def bundle(names, pairs, R_init):
     free = names[1:]
     x0 = np.concatenate([Rotation.from_matrix(R_init[n]).as_rotvec() for n in free])
@@ -277,7 +326,7 @@ def multiband(imgs, ws, valid, levels=7, pad=256):
 
 def save_debug(balls, VF, pairs):
     b = balls[0]
-    vf = VF[b.name][min(VF[b.name], key=lambda t: -VF[b.name][t]['wmean'])]
+    vf = max((v for v in VF[b.name].values() if v is not None), key=lambda v: v['wmean'])
     g = cv2.createCLAHE(2.0, (8, 8)).apply(cv2.cvtColor(vf['img'], cv2.COLOR_BGR2GRAY)).astype(np.float32) / 255
     allp, _ = harris(g, cv2.erode((vf['w'] > 0.05).astype(np.uint8), np.ones((41, 41))) > 0, sigma=HARRIS_SIGMA, edge=20)
     v1, v2 = vf['img'].copy(), vf['img'].copy()
@@ -310,8 +359,11 @@ def main(paths):
     paths = sorted(paths, key=lambda p: os.path.basename(p).split('.')[0].split('-')[-1])
     balls = [Ball(os.path.basename(p).split('.')[0].split('-')[-1], *load(p)) for p in paths]
     for f in glob.glob(f'{OUT}/*'):
-        os.remove(f)
+        if os.path.isfile(f):
+            os.remove(f)
     names = [b.name for b in balls]
+    if len(names) < 2:
+        raise SystemExit('need at least 2 photos')
     B = dict(zip(names, balls))
     print('balls', {n: np.round(B[n].c, 1).tolist() for n in names})
 
@@ -351,6 +403,8 @@ def main(paths):
         worst = max(rms, key=rms.get)
         if rms[worst] <= BA_MAX_RMS:
             break
+        if not connected(names, [k for k in pairs if k != worst]):
+            raise SystemExit(f'pair {worst} is inconsistent (rms {rms[worst]:.1f} deg) but no other pair links these photos; add a shot between them')
         print('dropping inconsistent pair', worst, 'rms %.1f deg' % rms[worst])
         del pairs[worst]
         R_init = R
@@ -399,5 +453,30 @@ def main(paths):
     save_debug(balls, VF, pairs)
 
 
+IMG_EXT = ('.heic', '.jpg', '.jpeg', '.png', '.dng')
+
+
+def images_in(folder):
+    return sorted(p for p in glob.glob(os.path.join(folder, '*')) if p.lower().endswith(IMG_EXT))
+
+
 if __name__ == '__main__':
-    main(sys.argv[1:] or glob.glob('/mnt/user-data/uploads/*.heic'))
+    args = sys.argv[1:] or ['.']
+    folders = [a for a in args if os.path.isdir(a)]
+    files = [a for a in args if os.path.isfile(a)]
+    root = OUT
+    jobs = [(os.path.join(root, os.path.basename(os.path.abspath(f))), images_in(f)) for f in folders]
+    if files:
+        jobs.append((root, files))
+    failed = []
+    for out, paths in jobs:
+        print(f'=== {out}: {len(paths)} photos')
+        OUT = out
+        os.makedirs(OUT, exist_ok=True)
+        try:
+            main(paths)
+        except SystemExit as e:
+            print(f'{out} skipped: {e}')
+            failed.append(out)
+    if failed:
+        sys.exit(f'failed: {failed}')

@@ -1,7 +1,5 @@
-*.[hH][eE][iI][cC]
-*.[jJ][pP][gG]
-*.[jJ][pP][eE][gG]
-*.[pP][nN][gG]
+additional/
 out/
 __pycache__/
 .DS_Store
+gold_restore.ipynb
