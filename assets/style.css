@@ -172,3 +172,6 @@ footer { border-top: 1px solid var(--rule); margin-top: 56px; padding: 24px; tex
   figure.diagram svg { min-width: 720px; }
   figure.diagram figcaption { min-width: 0; }
 }
+
+figure.narrow img { max-width: 520px; margin: 0 auto; }
+figure.narrow figcaption { max-width: 640px; margin-left: auto; margin-right: auto; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3D Panorama Reconstruction from Reflective Objects · CS 180 Final Project</title>
 <meta name="description" content="CS 180 final project: reconstructing a 360° panorama and a 3D room from photos of a Christmas ball and a soda can.">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body>
 
@@ -260,7 +260,7 @@
     <tr><td>Christmas ornament (small)</td><td>Same room (“tiny”)</td><td>3 photos, DNG raw</td><td>none</td></tr>
     <tr><td>Silver ornament</td><td>Office (“penthouse”)</td><td>4 photos, HEIC</td><td>none</td></tr>
     <tr><td>Ornaments</td><td>Old apartment; Gateway 2nd floor</td><td>photos</td><td>none</td></tr>
-    <tr><td>Pepsi cans, 1–3 stacked</td><td>Robotics lab (Cory/“106 lab”), Gateway</td><td>22–98 photos per set</td><td>printed ChArUco board, stand; reference phone panorama</td></tr>
+    <tr><td>Pepsi cans, 1–3 (upright, lying or stacked)</td><td>Classroom with whiteboards (example set), robotics lab, Gateway</td><td>22–98 photos per set</td><td>printed ChArUco board, stand; reference phone panorama</td></tr>
     <tr><td>Bag-of-Chips “Cans” scene</td><td>Park et al. dataset</td><td>~250–280 RGB-D frames per can</td><td>scanned mesh, poses (from the dataset)</td></tr>
   </tbody>
 </table>
@@ -340,22 +340,26 @@
 <p>A soda can is a mirror cylinder of known size, wrapped in a printed label. It was our first target, inspired by <em>Seeing the World in a Bag of Chips</em> [<a href="#r-boc">2</a>], which recovers environments from shiny packaging with an RGB-D sensor. Our version uses only a phone.</p>
 
 <figure class="wide">
-  <img src="assets/img/can_photos.jpg" alt="Three photos of a stack of three Pepsi cans on a stand above a printed ChArUco board in a robotics lab">
-  <figcaption><strong>Figure 6.</strong> A capture set: three stacked cans on a stand, photographed from many sides above a printed ChArUco board.</figcaption>
+  <img src="assets/img/can_photos.jpg" alt="Four photos of one Pepsi can on a raised platform in a room with whiteboards, taken from different sides">
+  <figcaption><strong>Figure 6.</strong> Our example set: one upright Pepsi can on a raised platform in a classroom with whiteboards, photographed from about 30 positions all around it (4 shown). Raising the can lets the camera look slightly up at it, which matters for what a vertical can can reflect (Section 5.3).</figcaption>
 </figure>
 
 <h3>5.1&nbsp;&nbsp;Where was the camera?</h3>
 <p>Unlike the sphere, the cylinder's reflection depends on the full camera pose relative to the can, so we must recover it. We used two approaches:</p>
 <ul>
   <li><strong>ArUco / ChArUco board.</strong> The phone is calibrated once by filming the board from many tilted angles. Each frame's pose then comes from the board corners: about 0.03° and 0.3&nbsp;mm of error on synthetic videos.</li>
-  <li><strong>Structure from motion (board-free).</strong> COLMAP on all photos (for example 79 of 79 photos registered, 13,181 3D points, 1.18&nbsp;px mean reprojection error on one set), followed by fitting the cans themselves (below). A silhouette-only fallback uses the can's two side walls, rim and base to fix five of the six pose numbers, and the label's shift to fix rotation about the axis: about 1° accuracy, 40× worse than the board.</li>
+  <li><strong>Structure from motion (board-free).</strong> COLMAP on all photos (on our sets every photo registered, with a mean reprojection error of about 0.8–1.2&nbsp;px), followed by fitting the can itself (below). The can's printed label gives SfM texture to match, but its mirror-like areas do not, so most points land on the label and on the room. A silhouette-only fallback uses the can's two side walls, rim and base to fix five of the six pose numbers, and the label's shift to fix rotation about the axis: about 1° accuracy, 40× worse than the board.</li>
 </ul>
 
 <h3>5.2&nbsp;&nbsp;Finding and fitting the cans</h3>
-<p>An open-vocabulary detector (OWLv2) proposes the cans and SAM produces their masks. A cylinder (axis, radius, height) is fitted per can to the silhouettes in all views at once, then refined with edges; badly registered cameras are moved as blocks and missed cans are re-detected. On the set below the fitted cylinders overlap the masks with a mean IoU of 0.92.</p>
+<p>An open-vocabulary detector (OWLv2) proposes the cans and SAM produces their masks. A cylinder (axis, radius, height) is fitted per can to the silhouettes in all views at once, then refined with edges; badly registered cameras are moved as blocks and missed cans are re-detected. Across our sets the fitted cylinders overlap the masks with a mean IoU of 0.92–0.94.</p>
 <figure class="wide">
-  <img src="assets/img/can_masks.jpg" alt="Masks of the stacked cans highlighted in green in two photos">
-  <figcaption><strong>Figure 7.</strong> Can masks (green) used to fit one cylinder per can across all views.</figcaption>
+  <img src="assets/img/can_points.jpg" alt="Three photos of the can with SfM feature points overlaid; green points cluster on the can's printed label">
+  <figcaption><strong>Figure 7a.</strong> Structure-from-motion points in three of the photos. Green points lie on the can and are used to place it; the rest anchor the cameras to the room.</figcaption>
+</figure>
+<figure class="wide">
+  <img src="assets/img/can_fit.jpg" alt="Three photos of the can with the fitted cylinder drawn as green and yellow ellipses at its rim and base">
+  <figcaption><strong>Figure 7b.</strong> The fitted cylinder re-projected into the photos (rim and base ellipses, axis in blue). Every reflected pixel is computed from this fit, so an error of a millimetre here moves the reflection by degrees (Section 9.2).</figcaption>
 </figure>
 
 <h3>5.3&nbsp;&nbsp;The physics of a reflecting can</h3>
@@ -368,21 +372,25 @@
 
 <h3>5.4&nbsp;&nbsp;Subtracting the label</h3>
 <p>The label is fixed to the can while the reflection slides across it as the camera moves. We warp every frame into the can's surface coordinates (angle × height) and take, per texel, a robust statistic over time as the label estimate. The per-texel <strong>minimum</strong> worked best on simulated printed cans (18.8&nbsp;dB, against 19.0&nbsp;dB with the true label); the median was much worse (9.5&nbsp;dB) because a reflection that only partly crosses a texel survives in the median. Frame minus label is the reflection.</p>
-<figure>
-  <img src="assets/img/can_label.jpg" alt="Estimated Pepsi label from the photos compared with a clean label and their difference">
-  <figcaption><strong>Figure 8.</strong> Label estimated from real photos (top) against a clean, placed label (middle). The difference (bottom) shows reflections and lighting that leak into the label estimate.</figcaption>
+<figure class="narrow">
+  <img src="assets/img/can_label.jpg" alt="The can's label unwrapped into angle by height: Pepsi logo and nutrition panel, with a dark diagonal smear across the bottom">
+  <figcaption><strong>Figure 8.</strong> The label recovered from the photos, unwrapped into the can's surface coordinates (angle × height). The logo and the nutrition panel come out cleanly; the dark band across the bottom is most likely the reflection of the dark platform under the can, which stays in nearly the same place on the can in every photo, so the temporal minimum keeps it as if it were printed.</figcaption>
 </figure>
 
 <h3>5.5&nbsp;&nbsp;Putting the pixels on the panorama</h3>
 <p>Every reflection sample is splatted into an equirectangular panorama at its direction <b>r</b>, weighted by Fresnel strength, pixel footprint and viewing angle; the accumulated weight is the coverage mask, and unobserved directions are left dark blue rather than filled. When several cans are used, each can's panorama is first built in its own frame (up = can axis) and then rotated into the world frame.</p>
-<figure>
-  <img src="assets/img/can_pano_frames.jpg" alt="Three thin panoramic strips, one per can, each covering only a band around the horizon">
-  <figcaption><strong>Figure 9.</strong> What each of three stacked cans sees: a thin band around its horizon, as predicted by <var>r<sub>z</sub></var> = <var>d<sub>z</sub></var>.</figcaption>
+<figure class="narrow">
+  <img src="assets/img/can_pano_frames.jpg" alt="Two panoramas, each a thin strip around the horizon: the can's panorama, and the same merged without down-weighting the photographer">
+  <figcaption><strong>Figure 9.</strong> The panorama from the can: a thin band around the horizon, as predicted by <var>r<sub>z</sub></var> = <var>d<sub>z</sub></var>. Top: the result, with each photo's own photographer direction down-weighted. Bottom: the same merge without that down-weighting, for comparison.</figcaption>
+</figure>
+<figure class="narrow">
+  <img src="assets/img/can_coverage.jpg" alt="Coverage map: a single bright band across the middle of an otherwise empty panorama">
+  <figcaption><strong>Figure 9b.</strong> Coverage of the same panorama (brighter is more weight). About 30% of the sphere is observed, between roughly −8° and +29° elevation; everything above and below is unknown.</figcaption>
 </figure>
 
 <h3>5.6&nbsp;&nbsp;Validation in simulation, and a learned restorer</h3>
 <p>Before touching real photos we checked every convention in simulation. With a perfect mirror can and 60 frames, the reconstructed panorama matches the true room at 31.5&nbsp;dB inside the 56% of the sphere that is covered. One frame covers 13% of the sphere; about 8 frames reach most of what an orbit can give. We also trained U-Net and ViT-style networks on 10,000 simulated (blurry panorama, sharp panorama) pairs; on held-out simulated rooms the best (U-Net with an LPIPS loss) improved PSNR from 17.7&nbsp;dB (classical) to 23.6&nbsp;dB and LPIPS from 0.53 to 0.23.</p>
-<figure>
+<figure class="narrow">
   <img src="assets/img/fig_roundtrip.jpg" alt="Simulation: measured panorama from a mirror can, its coverage mask, and the true room">
   <figcaption><strong>Figure 10.</strong> Simulated round trip with a perfect mirror can: measured panorama (top, 31.5&nbsp;dB inside coverage), coverage (middle, 56% of the sphere) and the true room (bottom).</figcaption>
 </figure>
@@ -483,7 +491,12 @@
 </figure>
 
 <h3>8.4&nbsp;&nbsp;Soda cans in the lab</h3>
-<p>We compared can panoramas against a phone panorama taken from the cans' position, over the directions both observed. The correlation with the reference at the recovered heading is clearly above what a wrong heading scores, so the cans <em>do</em> see the right room in the right place, but the detail is gone.</p>
+<p>For our example set we took a phone panorama from the can's position as a reference and aligned the can's panorama to it (Figure 19). The layout is right: the bright windows on the left, the dark glass wall in the middle and the white boards on the right all appear at the matching headings. But nothing is legible, and the people in the room are gone.</p>
+<figure class="narrow">
+  <img src="assets/img/can_vs_reference.jpg" alt="Three strips: the reference phone panorama, the reference restricted to where the can saw, and the can's measured panorama">
+  <figcaption><strong>Figure 19.</strong> Example set. Top: reference phone panorama, aligned. Middle: the reference restricted to the directions the can saw. Bottom: what the can measured.</figcaption>
+</figure>
+<p>We scored three other capture sets against reference panoramas, over the directions both observed. The correlation with the reference at the recovered heading is clearly above what a wrong heading scores, so the cans <em>do</em> see the right room in the right place, but the detail is gone.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Set</th><th>Azimuth span</th><th>Sphere compared</th><th>PSNR</th><th>SSIM</th><th>Correlation</th><th>Wrong heading (median)</th></tr></thead>
@@ -494,11 +507,7 @@
   </tbody>
 </table>
 </div>
-<figure>
-  <img src="assets/img/can_vs_reference.jpg" alt="Reference panorama crops above the corresponding blurry can reconstructions for three capture sets">
-  <figcaption><strong>Figure 19.</strong> For each set: the reference photo where the cans saw (upper) and the can reconstruction (lower). Desks, chairs and the yellow wall are in the right places; nothing is legible.</figcaption>
-</figure>
-<figure>
+<figure class="narrow">
   <img src="assets/img/bagofchips_cans.jpg" alt="Panoramas from the Bag of Chips Cans scene: diet coke, pepsi and both, each covering about two thirds of the sphere">
   <figcaption><strong>Figure 20.</strong> Our pipeline on the Bag of Chips “Cans” scene (cans lying on their sides, poses from the dataset): about 64% of the sphere per can, bright lights in consistent directions, but blurry with label residue: real lighting makes the label's brightness change with view, which a fixed-label model cannot explain.</figcaption>
 </figure>
@@ -526,7 +535,7 @@
   <li><strong>The board fights the viewpoint.</strong> To see the room above the horizon in a vertical can (<var>r<sub>z</sub></var> = <var>d<sub>z</sub></var>) you must shoot from low, looking up, but from there the ArUco board lying on the table is seen at a grazing angle and its markers are hard to detect. We built a stand to lift the cans, which helps only partly.</li>
   <li><strong>The photographer is in every reflection.</strong> The person (and phone) taking the picture is the largest, closest object in the can; it moves with the camera, so it is not removed by the temporal minimum and contaminates the region the can sees best.</li>
   <li><strong>The label is not fixed under real light.</strong> The printed ink is shiny too, so its brightness changes with view direction; the label model (one colour per texel) leaves red and blue residue (Figures 8 and 20).</li>
-  <li><strong>Coverage is tiny.</strong> One frame covers about 13% of the sphere and an orbit at most about 56% (in simulation); the real sets compared on 8–30%.</li>
+  <li><strong>Coverage is tiny.</strong> One frame covers about 13% of the sphere and an orbit at most about 56% (in simulation); the example set covers about 30%, and the scored sets compared on 8–30%.</li>
 </ul>
 
 <h3>9.3&nbsp;&nbsp;Practical lessons for capture</h3>
