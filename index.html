@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3D Panorama Reconstruction from Reflective Objects · CS 180 Final Project</title>
 <meta name="description" content="CS 180 final project: reconstructing a 360° panorama and a 3D room from photos of a Christmas ball and a soda can.">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 
@@ -13,7 +13,8 @@
   <div class="hero-inner">
     <p class="kicker">CS 180 · Final Project · Fall 2026</p>
     <h1>3D Panorama Reconstruction from Reflective Objects</h1>
-    <p class="authors">Neil Chen · Yuxiang Liu · Roy Yao · Maixin Zhang</p>
+    <p class="authors">Neil Chen<sup>*</sup> · Yuxiang Liu<sup>*</sup> · Roy Yao<sup>*</sup> · Maixin Zhang<sup>*</sup></p>
+    <p class="equal"><sup>*</sup>Equal contribution; names in alphabetical order.</p>
     <p class="links">
       <a href="https://github.com/alone10124/cs180_final_project/tree/the_working_final">Christmas-ball code</a>
       <a href="https://github.com/alone10124/cs180_final_project/tree/sodacan-pipeline">Soda-can code</a>
@@ -54,7 +55,7 @@
 <h2>Abstract</h2>
 <p class="lead">How can we reconstruct a 3D world from images of a reflective object?</p>
 <p>A shiny object is a distorted, low-resolution picture of everything around it. If we know its shape, every pixel on its surface tells us the colour of the world in one direction. We built two pipelines that invert this mapping. The first treats a <strong>soda can</strong> as a cylindrical mirror: it finds where the camera was for each photo, computes how light reflects off the can, removes the printed label and places each reflected pixel on a panorama. The second treats a <strong>Christmas-tree ornament</strong> as a spherical mirror: each photo becomes its own 360° panorama, and the panoramas are aligned and stitched the way we stitched mosaics in Project&nbsp;4B. We then sharpen the panorama with a diffusion-prior restorer and lift it into a 3D Gaussian-splat room with <strong>Pano2Room</strong>.</p>
-<p>The Christmas ball works: from two photos of an ornament we recover a recognisable living room (tree, window, sofa, ceiling lights) and a 3D walk-through. The soda can mostly does not: it recovers the right layout and heading of a lab (correlation 0.53–0.58 with a reference photo, against 0.20–0.35 for a wrong heading) but only as a blurred strip around the horizon (PSNR 11–12&nbsp;dB). The difference taught us the main lesson of the project: when the inverse problem is ill-posed and the data are poor, no amount of post-processing restores detail that was never measured. A better-posed problem (a sphere instead of a cylinder) fixed far more than a better restorer.</p>
+<p>The Christmas ball works: from two photos of an ornament we recover a recognisable living room (tree, window, sofa, ceiling lights) and a 3D walk-through. The soda can mostly does not: it recovers the right layout and heading of a room (in our lab set, correlation 0.53 with a reference panorama, against 0.20 for a wrong heading) but only as a blurred strip around the horizon (PSNR 11–13&nbsp;dB on our three best sets). The difference taught us the main lesson of the project: when the inverse problem is ill-posed and the data are poor, no amount of post-processing restores detail that was never measured. A better-posed problem (a sphere instead of a cylinder) fixed far more than a better restorer.</p>
 <figure>
   <img src="assets/img/overview_slide.jpg" alt="Storyboard: friends around a Christmas tree; one person photographs an ornament; later they remember the moment; a phone photo of the ornament becomes a 3D room you can step into">
   <figcaption>The motivating story: a photo of an ornament on the tree, taken on the day, is enough to step back into the room later.</figcaption>
@@ -257,10 +258,10 @@
   <thead><tr><th>Object</th><th>Scenes</th><th>Input</th><th>Extra equipment</th></tr></thead>
   <tbody>
     <tr><td>Christmas ornament (gold, large)</td><td>Living room with tree (“ginormous”)</td><td>2 photos, DNG raw</td><td>none</td></tr>
-    <tr><td>Christmas ornament (small)</td><td>Same room (“tiny”)</td><td>3 photos, DNG raw</td><td>none</td></tr>
-    <tr><td>Silver ornament</td><td>Office (“penthouse”)</td><td>4 photos, HEIC</td><td>none</td></tr>
+    <tr><td>Christmas ornament (small)</td><td>Blackwell Hall, first floor</td><td>3 photos, DNG raw</td><td>none</td></tr>
+    <tr><td>Silver ornament</td><td>Study lounge</td><td>4 photos, HEIC</td><td>none</td></tr>
     <tr><td>Ornaments</td><td>Old apartment; Gateway 2nd floor</td><td>photos</td><td>none</td></tr>
-    <tr><td>Pepsi cans, 1–3 (upright, lying or stacked)</td><td>Classroom with whiteboards (example set), robotics lab, Gateway</td><td>22–98 photos per set</td><td>printed ChArUco board, stand; reference phone panorama</td></tr>
+    <tr><td>Pepsi cans, 1–3 (upright, lying or stacked)</td><td>Classroom with whiteboards (example set), outdoor terrace, computer lab, robotics lab, Gateway</td><td>22–98 photos per set</td><td>printed ChArUco board, stand; reference phone panorama</td></tr>
     <tr><td>Bag-of-Chips “Cans” scene</td><td>Park et al. dataset</td><td>~250–280 RGB-D frames per can</td><td>scanned mesh, poses (from the dataset)</td></tr>
   </tbody>
 </table>
@@ -464,12 +465,12 @@
 
 <h3>8.3&nbsp;&nbsp;Other rooms</h3>
 <figure class="wide">
-  <img src="assets/img/xmas_tinyball_pano.jpg" alt="Panorama of the Christmas room from a smaller ornament">
-  <figcaption><strong>Figure 15.</strong> The same living room from a much smaller ornament (three photos). Layout and lights survive; fine detail does not, because the ball covered far fewer pixels.</figcaption>
+  <img src="assets/img/xmas_tinyball_pano.jpg" alt="Panorama of the first floor of Blackwell Hall from a small ornament">
+  <figcaption><strong>Figure 15.</strong> The first floor of Blackwell Hall from a much smaller ornament (three photos). Layout and lights survive; fine detail does not, because the ball covered far fewer pixels.</figcaption>
 </figure>
 <figure class="wide">
-  <img src="assets/img/office_pano_sharpened.jpg" alt="Panorama of an office recovered from a silver ornament">
-  <figcaption><strong>Figure 16.</strong> An office from a silver ornament (four photos): windows, desks and the photographers are visible. A silver ball needs no tint correction.</figcaption>
+  <img src="assets/img/office_pano_sharpened.jpg" alt="Panorama of a study lounge recovered from a silver ornament">
+  <figcaption><strong>Figure 16.</strong> A study lounge from a silver ornament (four photos): windows, desks and the photographers are visible. A silver ball needs no tint correction.</figcaption>
 </figure>
 <figure class="wide">
   <img src="assets/img/apartment_pano.jpg" alt="Warm-toned panorama of an apartment with a window and doors">
@@ -490,27 +491,28 @@
   <figcaption><strong>Figure 18.</strong> Views inside two more reconstructed rooms: Old Apartment and Gateway 2nd floor.</figcaption>
 </figure>
 
-<h3>8.4&nbsp;&nbsp;Soda cans in the lab</h3>
-<p>For our example set we took a phone panorama from the can's position as a reference and aligned the can's panorama to it (Figure 19). The layout is right: the bright windows on the left, the dark glass wall in the middle and the white boards on the right all appear at the matching headings. But nothing is legible, and the people in the room are gone.</p>
+<h3>8.4&nbsp;&nbsp;Soda cans: our three best sets</h3>
+<p>For each set we took a phone panorama from the can's position as a reference and aligned the can's panorama to it. Figures 19 and 20 show two of them, an outdoor terrace and a computer lab; the third is the classroom example of Section 5 (Figures 6–9). In all three the layout is right: bright sky and the pale building wall on the terrace, the yellow wall and dark chairs in the lab, and the windows and white boards in the classroom all land at the matching headings. But nothing is legible, and people and chairs blur into streaks.</p>
 <figure class="narrow">
-  <img src="assets/img/can_vs_reference.jpg" alt="Three strips: the reference phone panorama, the reference restricted to where the can saw, and the can's measured panorama">
-  <figcaption><strong>Figure 19.</strong> Example set. Top: reference phone panorama, aligned. Middle: the reference restricted to the directions the can saw. Bottom: what the can measured.</figcaption>
+  <img src="assets/img/can_ref_terrace.jpg" alt="Three strips: the reference phone panorama of an outdoor terrace, the reference restricted to where the can saw, and the can's measured panorama">
+  <figcaption><strong>Figure 19.</strong> Outdoor terrace (one upright can, 38 photos). Top: reference phone panorama, aligned. Middle: the reference restricted to the directions the can saw. Bottom: what the can measured. The bright sky on the left and the pale wall on the right are in the right places; the chairs and the buildings beyond are not resolved.</figcaption>
 </figure>
-<p>We scored three other capture sets against reference panoramas, over the directions both observed. The correlation with the reference at the recovered heading is clearly above what a wrong heading scores, so the cans <em>do</em> see the right room in the right place, but the detail is gone.</p>
+<figure class="narrow">
+  <img src="assets/img/can_ref_lab.jpg" alt="Four strips: the reference panorama of a computer lab, the reference where the can saw, the gain-matched measurement there, and everything the can measured">
+  <figcaption><strong>Figure 20.</strong> Computer lab (one upright can, 50 photos). From top: the reference warped into our panorama, the reference where the can saw, the can's measurement there (gain matched), and everything the can measured. The yellow wall on the left, the dark chairs and the bright band of ceiling lights line up with the reference, but only as a smear.</figcaption>
+</figure>
+<p>All photos registered in all three sets, with sub-pixel to about one-pixel reprojection error, so pose was not the bottleneck. We scored each set against its reference over the directions both observed. In the lab set the correlation with the reference at the recovered heading is 0.525, against a median of 0.204 at wrong headings, so the can <em>does</em> see the right room in the right place, but the detail is gone (PSNR 11–13&nbsp;dB, SSIM 0.09–0.22).</p>
 <div class="table-wrap">
 <table>
-  <thead><tr><th>Set</th><th>Azimuth span</th><th>Sphere compared</th><th>PSNR</th><th>SSIM</th><th>Correlation</th><th>Wrong heading (median)</th></tr></thead>
+  <thead><tr><th>Set</th><th>Scene</th><th>Photos registered</th><th>Reprojection error</th><th>Sphere covered</th><th>Elevation seen</th><th>PSNR*</th><th>SSIM*</th></tr></thead>
   <tbody>
-    <tr><td>set6 (1 can)</td><td>130°</td><td>7.9%</td><td>11.5&nbsp;dB</td><td>0.08</td><td>0.545</td><td>0.353</td></tr>
-    <tr><td>set7 (1 can)</td><td>248°</td><td>21.7%</td><td>11.1&nbsp;dB</td><td>0.09</td><td>0.525</td><td>0.204</td></tr>
-    <tr><td>stack0 (3 cans)</td><td>256°</td><td>30.4%</td><td>11.9&nbsp;dB</td><td>0.11</td><td>0.576</td><td>0.348</td></tr>
+    <tr><td>one_can_1</td><td>Outdoor terrace (Fig. 19)</td><td>38 / 38</td><td>0.95&nbsp;px</td><td>35.7%</td><td>−22° to +21°</td><td>10.9&nbsp;dB</td><td>0.22</td></tr>
+    <tr><td>one_can_3</td><td>Classroom (Figs. 6–9)</td><td>30 / 30</td><td>1.05&nbsp;px</td><td>30.2%</td><td>−8° to +29°</td><td>13.3&nbsp;dB</td><td>0.17</td></tr>
+    <tr><td>one_can_7</td><td>Computer lab (Fig. 20)</td><td>50 / 50</td><td>1.12&nbsp;px</td><td>39.7%</td><td>−39° to +10°</td><td>11.1&nbsp;dB</td><td>0.09</td></tr>
   </tbody>
 </table>
 </div>
-<figure class="narrow">
-  <img src="assets/img/bagofchips_cans.jpg" alt="Panoramas from the Bag of Chips Cans scene: diet coke, pepsi and both, each covering about two thirds of the sphere">
-  <figcaption><strong>Figure 20.</strong> Our pipeline on the Bag of Chips “Cans” scene (cans lying on their sides, poses from the dataset): about 64% of the sphere per can, bright lights in consistent directions, but blurry with label residue: real lighting makes the label's brightness change with view, which a fixed-label model cannot explain.</figcaption>
-</figure>
+<p class="small">* Over the directions both the can and the reference observed, after matching the can's gain to the reference. one_can_7 was scored with an earlier version of our comparison script (21.7% of the sphere compared), so its PSNR and SSIM are not strictly comparable with the other two rows.</p>
 
 <h3>8.5&nbsp;&nbsp;Can a generative model fill in the detail?</h3>
 <p>We tried render-guided flow matching (a FLUX-based 360° model, DiT360, steered by agreement with the measured reflections) and SDEdit variants. The numbers improve a little, but look at what the model adds:</p>
@@ -534,8 +536,8 @@
   <li><strong>Relative pose of several cans is hard.</strong> With a stack of cans every can needs its own axis, and the cans are not perfectly coaxial or upright.</li>
   <li><strong>The board fights the viewpoint.</strong> To see the room above the horizon in a vertical can (<var>r<sub>z</sub></var> = <var>d<sub>z</sub></var>) you must shoot from low, looking up, but from there the ArUco board lying on the table is seen at a grazing angle and its markers are hard to detect. We built a stand to lift the cans, which helps only partly.</li>
   <li><strong>The photographer is in every reflection.</strong> The person (and phone) taking the picture is the largest, closest object in the can; it moves with the camera, so it is not removed by the temporal minimum and contaminates the region the can sees best.</li>
-  <li><strong>The label is not fixed under real light.</strong> The printed ink is shiny too, so its brightness changes with view direction; the label model (one colour per texel) leaves red and blue residue (Figures 8 and 20).</li>
-  <li><strong>Coverage is tiny.</strong> One frame covers about 13% of the sphere and an orbit at most about 56% (in simulation); the example set covers about 30%, and the scored sets compared on 8–30%.</li>
+  <li><strong>The label is not fixed under real light.</strong> The printed ink is shiny too, so its brightness changes with view direction; the label model (one colour per texel) leaves red and blue residue (Figure 8).</li>
+  <li><strong>Coverage is tiny.</strong> One frame covers about 13% of the sphere and an orbit at most about 56% (in simulation); our three best real sets cover 30–40%, almost all within ±40° of the horizon.</li>
 </ul>
 
 <h3>9.3&nbsp;&nbsp;Practical lessons for capture</h3>

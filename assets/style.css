@@ -175,3 +175,5 @@ footer { border-top: 1px solid var(--rule); margin-top: 56px; padding: 24px; tex
 
 figure.narrow img { max-width: 520px; margin: 0 auto; }
 figure.narrow figcaption { max-width: 640px; margin-left: auto; margin-right: auto; }
+.authors { margin-bottom: 4px; }
+.equal { font-family: var(--sans); font-size: 13px; color: var(--muted); margin: 0 0 16px; }
