@@ -1,7 +1,7 @@
 import sys, os, glob, json
 import numpy as np, cv2
 from scipy.spatial.transform import Rotation
-import autostitch as A
+import stitch_photos as A
 
 
 def ball_weight(d, p=2):
@@ -76,4 +76,7 @@ if __name__ == '__main__':
     for ap in sorted(glob.glob(os.path.join(align_root, '*', 'alignment.json'))):
         folder = os.path.basename(os.path.dirname(ap))
         print(f'=== {folder}')
-        stitch(ap, src, os.path.join(out_root, folder))
+        try:
+            stitch(ap, src, os.path.join(out_root, folder))
+        except SystemExit as e:
+            print(f'  skipped: {e}')

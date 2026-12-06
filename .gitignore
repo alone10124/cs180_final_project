@@ -1,6 +1,7 @@
-additional/
-out/
 __pycache__/
 .DS_Store
-gold_restore.ipynb
 *.zip
+archived/
+models/
+notebooks/
+3d_render/

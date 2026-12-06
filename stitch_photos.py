@@ -241,7 +241,9 @@ def pair_correspondences(VF, a, b):
             if A is None or B is None or A['wmean'] < 0.05 or B['wmean'] < 0.05:
                 continue
             for i, j in gated_match(A, B, Rab, None, None):
-                va.append(A['ray'][i]); vb.append(B['ray'][j]); src.append((ta, tb, i, j))
+                va.append(A['ray'][i])
+                vb.append(B['ray'][j])
+                src.append((ta, tb, i, j))
         if len(va) < 6:
             continue
         va, vb = np.array(va), np.array(vb)
@@ -389,12 +391,14 @@ def main(paths):
     while todo:
         cand = [(p['score'], a, b) for (a, b), p in pairs.items() if (a in R_init) != (b in R_init)]
         if not cand:
-            raise SystemExit(f'no reliable overlap linking {sorted(todo)} to the rest; add a shot between them')
+            raise SystemExit(f'no reliable overlap linking {sorted(todo)} to the rest, add a shot between them')
         _, a, b = max(cand)
         if a in R_init:
-            R_init[b] = pairs[(a, b)]['R'] @ R_init[a]; todo.discard(b)
+            R_init[b] = pairs[(a, b)]['R'] @ R_init[a]
+            todo.discard(b)
         else:
-            R_init[a] = pairs[(a, b)]['R'].T @ R_init[b]; todo.discard(a)
+            R_init[a] = pairs[(a, b)]['R'].T @ R_init[b]
+            todo.discard(a)
 
     while True:
         R = bundle(names, pairs, R_init)
@@ -404,7 +408,7 @@ def main(paths):
         if rms[worst] <= BA_MAX_RMS:
             break
         if not connected(names, [k for k in pairs if k != worst]):
-            raise SystemExit(f'pair {worst} is inconsistent (rms {rms[worst]:.1f} deg) but no other pair links these photos; add a shot between them')
+            raise SystemExit(f'pair {worst} is inconsistent (rms {rms[worst]:.1f} deg) but no other pair links these photos, add a shot between them')
         print('dropping inconsistent pair', worst, 'rms %.1f deg' % rms[worst])
         del pairs[worst]
         R_init = R
@@ -432,7 +436,8 @@ def main(paths):
         im, w = B[n].sample(d, p=2)
         th = np.arctan2(d[..., 0], d[..., 2])
         w = (w * (1 - 0.97 * np.exp(-(th / np.radians(22)) ** 4))).astype(np.float32)
-        imgs.append(im.astype(np.float32)); ws.append(w)
+        imgs.append(im.astype(np.float32))
+        ws.append(w)
     k = len(names)
     A, bb = [], []
     for i in range(k):
@@ -443,7 +448,8 @@ def main(paths):
             s = np.sqrt(m.sum())
             A.append(s * (np.eye(k)[i] - np.eye(k)[j]))
             bb.append(s * (np.log(imgs[j][m] + 1).mean(0) - np.log(imgs[i][m] + 1).mean(0)))
-    A.append(10 * np.ones(k)); bb.append(np.zeros(3))
+    A.append(10 * np.ones(k))
+    bb.append(np.zeros(3))
     g = np.linalg.lstsq(np.array(A), np.array(bb), rcond=None)[0]
     imgs = [im * np.exp(g[i]) for i, im in enumerate(imgs)]
     valid = np.stack(ws).sum(0) > 1e-3
