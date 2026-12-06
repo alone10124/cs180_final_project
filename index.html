@@ -383,20 +383,22 @@
 
 <h3>5.5&nbsp;&nbsp;Putting the pixels on the panorama</h3>
 <p>Every reflection sample is splatted into an equirectangular panorama at its direction <b>r</b>, weighted by Fresnel strength, pixel footprint and viewing angle; the accumulated weight is the coverage mask, and unobserved directions are left dark blue rather than filled. When several cans are used, each can's panorama is first built in its own frame (up = can axis) and then rotated into the world frame.</p>
-<figure class="narrow">
-  <img src="assets/img/can_pano_frames.jpg" alt="Two panoramas, each a thin strip around the horizon: the can's panorama, and the same merged without down-weighting the photographer">
-  <figcaption><strong>Figure 9.</strong> The panorama from the can: a thin band around the horizon, as predicted by <var>r<sub>z</sub></var> = <var>d<sub>z</sub></var>. Top: the result, with each photo's own photographer direction down-weighted. Bottom: the same merge without that down-weighting, for comparison.</figcaption>
-</figure>
-<figure class="narrow">
-  <img src="assets/img/can_coverage.jpg" alt="Coverage map: a single bright band across the middle of an otherwise empty panorama">
-  <figcaption><strong>Figure 9b.</strong> Coverage of the same panorama (brighter is more weight). About 30% of the sphere is observed, between roughly −8° and +29° elevation; everything above and below is unknown.</figcaption>
-</figure>
-
 <h3>5.6&nbsp;&nbsp;Validation in simulation, and a learned restorer</h3>
 <p>Before touching real photos we checked every convention in simulation. With a perfect mirror can and 60 frames, the reconstructed panorama matches the true room at 31.5&nbsp;dB inside the 56% of the sphere that is covered. One frame covers 13% of the sphere; about 8 frames reach most of what an orbit can give. We also trained U-Net and ViT-style networks on 10,000 simulated (blurry panorama, sharp panorama) pairs; on held-out simulated rooms the best (U-Net with an LPIPS loss) improved PSNR from 17.7&nbsp;dB (classical) to 23.6&nbsp;dB and LPIPS from 0.53 to 0.23.</p>
 <figure class="narrow">
   <img src="assets/img/fig_roundtrip.jpg" alt="Simulation: measured panorama from a mirror can, its coverage mask, and the true room">
-  <figcaption><strong>Figure 10.</strong> Simulated round trip with a perfect mirror can: measured panorama (top, 31.5&nbsp;dB inside coverage), coverage (middle, 56% of the sphere) and the true room (bottom).</figcaption>
+  <figcaption><strong>Figure 9.</strong> Simulated round trip with a perfect mirror can: measured panorama (top, 31.5&nbsp;dB inside coverage), coverage (middle, 56% of the sphere) and the true room (bottom).</figcaption>
+</figure>
+
+<h3>5.7&nbsp;&nbsp;The real result</h3>
+<p>On the example set the same pipeline gives a thin band around the horizon, as predicted by <var>r<sub>z</sub></var> = <var>d<sub>z</sub></var>. We took a phone panorama from the can's position as a reference and aligned the can's panorama to it (Figure 10). The layout is right: the brightly lit desks on the left, the dark glass wall in the middle and the white boards on the right all appear at the matching headings. But nothing is legible, and the people in the room are gone.</p>
+<figure class="narrow">
+  <img src="assets/img/can_ref_classroom.jpg" alt="Three strips: the reference phone panorama of the classroom, the reference restricted to where the can saw, and the can's measured panorama">
+  <figcaption><strong>Figure 10.</strong> Example set (classroom). Top: reference phone panorama, aligned. Middle: the reference restricted to the directions the can saw. Bottom: what the can measured.</figcaption>
+</figure>
+<figure class="narrow">
+  <img src="assets/img/can_coverage.jpg" alt="Coverage map: a single bright band across the middle of an otherwise empty panorama">
+  <figcaption><strong>Figure 10b.</strong> Coverage of the same panorama (brighter is more weight). About 30% of the sphere is observed, between roughly −8° and +29° elevation; everything above and below is unknown.</figcaption>
 </figure>
 </section>
 
@@ -495,7 +497,7 @@
 </figure>
 
 <h3>8.4&nbsp;&nbsp;Soda cans: our three best sets</h3>
-<p>For each set we took a phone panorama from the can's position as a reference and aligned the can's panorama to it. Figures 19 and 20 show two of them, an outdoor terrace and a computer lab; the third is the classroom example of Section 5 (Figures 6–9). In all three the layout is right: bright sky and the pale building wall on the terrace, the yellow wall and dark chairs in the lab, and the windows and white boards in the classroom all land at the matching headings. But nothing is legible, and people and chairs blur into streaks.</p>
+<p>For each set we took a phone panorama from the can's position as a reference and aligned the can's panorama to it. Figures 19 and 20 show two of them, an outdoor terrace and a computer lab; the third is the classroom example of Section 5 (Figures 6–8, 10). In all three the layout is right: bright sky and the pale building wall on the terrace, the yellow wall and dark chairs in the lab, and the windows and white boards in the classroom all land at the matching headings. But nothing is legible, and people and chairs blur into streaks.</p>
 <figure class="narrow">
   <img src="assets/img/can_ref_terrace.jpg" alt="Three strips: the reference phone panorama of an outdoor terrace, the reference restricted to where the can saw, and the can's measured panorama">
   <figcaption><strong>Figure 19.</strong> Outdoor terrace (one upright can, 38 photos). Top: reference phone panorama, aligned. Middle: the reference restricted to the directions the can saw. Bottom: what the can measured. The bright sky on the left and the pale wall on the right are in the right places; the chairs and the buildings beyond are not resolved.</figcaption>
@@ -510,7 +512,7 @@
   <thead><tr><th>Set</th><th>Scene</th><th>Photos registered</th><th>Reprojection error</th><th>Sphere covered</th><th>Elevation seen</th><th>PSNR*</th><th>SSIM*</th></tr></thead>
   <tbody>
     <tr><td>one_can_1</td><td>Outdoor terrace (Fig. 19)</td><td>38 / 38</td><td>0.95&nbsp;px</td><td>35.7%</td><td>−22° to +21°</td><td>10.9&nbsp;dB</td><td>0.22</td></tr>
-    <tr><td>one_can_3</td><td>Classroom (Figs. 6–9)</td><td>30 / 30</td><td>1.05&nbsp;px</td><td>30.2%</td><td>−8° to +29°</td><td>13.3&nbsp;dB</td><td>0.17</td></tr>
+    <tr><td>one_can_3</td><td>Classroom (Figs. 6–8, 10)</td><td>30 / 30</td><td>1.05&nbsp;px</td><td>30.2%</td><td>−8° to +29°</td><td>13.3&nbsp;dB</td><td>0.17</td></tr>
     <tr><td>one_can_7</td><td>Computer lab (Fig. 20)</td><td>50 / 50</td><td>1.12&nbsp;px</td><td>39.7%</td><td>−39° to +10°</td><td>11.1&nbsp;dB</td><td>0.09</td></tr>
   </tbody>
 </table>
