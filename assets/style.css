@@ -130,6 +130,11 @@ figure.pair figcaption { grid-column: 1 / -1; }
 .diagram .ah-B { fill: var(--accent); }
 .diagram .ah-C { fill: var(--can); }
 .diagram .ah-S { fill: var(--shared); }
+.diagram .lane-bg { stroke: var(--rule); stroke-width: 1; }
+.diagram .ball-bg { fill: color-mix(in srgb, var(--ball-fill) 42%, var(--surface)); }
+.diagram .can-bg { fill: color-mix(in srgb, var(--can-fill) 48%, var(--surface)); }
+.diagram .node rect { filter: drop-shadow(0 3px 5px rgba(30, 25, 20, 0.06)); }
+.appendix-pipeline { margin-top: 28px; }
 
 /* ---------- tables ---------- */
 .table-wrap { overflow-x: auto; margin: 16px 0 20px; }
