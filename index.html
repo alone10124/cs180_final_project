@@ -95,7 +95,9 @@
 <!-- ============================================================ -->
 <section id="pipeline">
 <h2>2&nbsp;&nbsp;Pipeline at a glance</h2>
-<p>Both pipelines end in the same place, an equirectangular (360°×180°) panorama that feeds sharpening and Pano2Room. They differ in <em>when</em> the views are combined: the can is registered through the camera's pose before any panorama exists, while each ball photo becomes a panorama first and the panoramas are stitched afterwards.</p>
+<p>Both pipelines share the same structure: first generate a panorama and then feed the panorama to the 
+  Pano2Room model for 3D-gaussian generation. They mainly differ in the panorama extraction from reflective surface.
+</p>
 
 <figure class="wide diagram">
 <svg viewBox="0 0 1120 600" role="img" aria-labelledby="pipe-title pipe-desc" xmlns="http://www.w3.org/2000/svg">
@@ -255,7 +257,7 @@
 <!-- ============================================================ -->
 <section id="data">
 <h2>3&nbsp;&nbsp;Data capture</h2>
-<p>All photos were taken with phones in manual mode with <strong>ISO, shutter speed and white balance held constant</strong> within a capture, so that the same wall has the same colour in every shot; auto-exposure would otherwise make stitching seams and label estimates inconsistent. Distances to the objects were <strong>not</strong> fixed or measured: the ball pipeline never needs them, and the can pipeline recovers them from pose estimation.</p>
+<p>All photos were taken with phones in manual mode with <strong>ISO, shutter speed and white balance held constant</strong> within a capture for consitent background color. Note that both pipelines only take RGB images as inputs. No depth images are needed for either pipeline, which differs our work from previous works.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Object</th><th>Scenes</th><th>Input</th><th>Extra equipment</th></tr></thead>
@@ -275,7 +277,7 @@
 <!-- ============================================================ -->
 <section id="ball">
 <h2>4&nbsp;&nbsp;Christmas-ball pipeline</h2>
-<p>A sphere is the friendliest mirror there is: from any viewpoint it reflects almost the entire surrounding sphere of directions, and its shape is fully described by a centre and a radius in the image. We therefore need <strong>no camera position, no depth and no background model</strong>, only the camera's focal length (read from EXIF) and the ball's outline.</p>
+<p>A sphere has a nice geometry property: its shape is fully described by a centre and a radius in the image. We can exploit this property to infer about how far away the ball is from the image plane. Intuitively, the ball's diameter will appear to be larger in the image if it stays close to the image plane. We therefore need <strong>no camera position, no depth and no background model</strong>, only the camera's focal length (read from EXIF) and the ball's outline.</p>
 
 <figure>
   <img src="assets/img/ball_geometry_slide.jpg" alt="Slide: the ball's diameter in the image gives its 3D position relative to the image plane by simple geometry; backward mapping then gives a panorama from a single view">
@@ -283,17 +285,17 @@
 </figure>
 
 <h3>4.1&nbsp;&nbsp;Finding the ball</h3>
-<p>We downsample by 4, blur, and run a Hough circle transform for radii between 1/8 and 0.4 of the image width. For each candidate (up to 15) we refine the circle at full resolution: along 720 rays from the centre we pick the strongest radial image gradient within ±15% of the radius, then fit a circle to those edge points with RANSAC. The arcs at the top (the metal cap and hook) and at the bottom are skipped because they are not part of the sphere's outline. A candidate is accepted only if at least 25% of the sampled edge points support it and the circle sits fully inside the frame with a 20% margin.</p>
+<p>We first locate the ball in the image. To do this, We first downsample the image by 4, blur the image, and run a Hough circle transform for radii between 1/8 and 0.4 of the image width. For each candidate (up to 15) we refine the circle at full resolution: along 720 rays from the centre we pick the strongest radial image gradient within ±15% of the radius, then fit a circle to those edge points with RANSAC. The arcs at the top (the metal cap and hook) and at the bottom are skipped because they are not part of the sphere's outline. A candidate is accepted only if at least 25% of the sampled edge points support it and the circle sits fully inside the frame with a 20% margin.</p>
 
 <h3>4.2&nbsp;&nbsp;Geometry: where is the ball?</h3>
-<p>Let the camera have focal length <var>f</var> (pixels, from the 35&nbsp;mm-equivalent focal length: <var>f</var> = <var>f</var><sub>35</sub>/43.27 × image diagonal) and principal point at the image centre. The ball's centre pixel gives a unit ray <b>u</b> toward the ball's centre, and its image radius <var>R</var> gives its angular radius <var>α</var> = arctan(<var>R</var>/<var>f</var>). Measured in units of the ball's own radius, the ball centre is at</p>
+<p>After locating the circle of the ball's projection in the image, we can determine two things: (A) the pixel of the ball's center in the image (B) the length of the ball's projected radius in the image. Let the camera have focal length <var>f</var> (pixels, from the 35&nbsp;mm-equivalent focal length: <var>f</var> = <var>f</var><sub>35</sub>/43.27 × image diagonal) and principal point at the image centre. We connect the principal point and ball's centre pixel and this will give a unit ray <b>u</b> toward the ball's centre in the image frame. Denote the ball's projected raius in the image as <var>R</var> in terms of pixel. Let <var>α</var> = arctan(<var>R</var>/<var>f</var>). Measured in units of the ball's own radius, the ball centre is at</p>
 <p class="eq"><b>C</b> = <b>u</b> / sin <var>α</var>.</p>
-<p>The true size of the ornament is never needed: everything is expressed in ball radii, and since the room is much farther away than the ball is wide, only <em>directions</em> matter.</p>
+<p> The above equation gives us the 3D position of the ball in the camera frame in units of the ball's radius. Note that we do not need to know the ball's radius since the room is much farther away than the ball's radii, only <em>directions</em> matter.</p>
 
 <h3>4.3&nbsp;&nbsp;Backward mapping to a panorama</h3>
 <p>We fill each panorama pixel by asking where it comes from (backward mapping, as in our image-warping projects, so there are no holes). A panorama pixel at longitude <var>θ</var> and latitude <var>φ</var> is a world direction <b>r</b>. We need the point <b>P</b> on the sphere whose mirror reflection of the camera ray <b>v</b> is <b>r</b>. By the law of reflection the normal is the half-vector between <b>r</b> and the reversed viewing ray, so we iterate</p>
 <p class="eq"><b>n</b> ← normalize(<b>r</b> − <b>v</b>),&nbsp;&nbsp; <b>P</b> ← <b>C</b> + <b>n</b>,&nbsp;&nbsp; <b>v</b> ← <b>P</b> / ‖<b>P</b>‖</p>
-<p>starting from <b>v</b> = <b>u</b>; six iterations converge to sub-pixel accuracy. Projecting <b>P</b> with the pinhole model gives the source pixel, which we sample bilinearly with <code>cv2.remap</code>. Each sample gets a confidence weight from the incidence angle, <var>w</var> = clip((cos <var>θ</var><sub>i</sub> − 0.22)/0.78, 0, 1)<sup>2</sup>, because near the rim of the ball a tiny pixel covers a huge range of directions. The cap at the top and the region near the bottom are masked out.</p>
+<p>starting from <b>v</b> = <b>u</b>; six iterations converge to sub-pixel accuracy. Projecting <b>P</b> with the pinhole model gives the source pixel, which we sample bilinearly with <code>cv2.remap</code>.</p>
 
 <figure class="wide">
   <img src="assets/img/xmas_single_view.jpg" alt="Single-view panorama unwarped from one photo of the ornament; the centre shows the photographer, black regions at left and right are the blind spot behind the ball">
@@ -302,14 +304,9 @@
 
 <h3>4.4&nbsp;&nbsp;Aligning photos taken from different angles</h3>
 <p>Every single-view panorama has a blind spot behind the ball and the photographer in the middle, so we take 2–4 photos from different sides and combine them. Because the room is far away relative to the ball, moving the camera around the ball changes the panorama only by a <strong>3D rotation</strong>. Alignment is therefore a rotation-estimation problem on the sphere, which is the spherical analogue of the homography estimation in Project 4B:</p>
-<ol>
-  <li><strong>Virtual views.</strong> From each single-view panorama we render 36 perspective images (70° field of view, yaw every 10°), apply CLAHE contrast equalisation and mask out low-confidence pixels and the ±25° around the photographer.</li>
-  <li><strong>Features.</strong> Harris corners at two pyramid levels, adaptive non-maximal suppression (400 per view), and 8×8 MOPS descriptors from a 40×40 window, exactly as in Project 4B. Each feature is lifted to a 3D unit ray.</li>
-  <li><strong>Matching.</strong> For each photo pair we try yaw hypotheses every 10°. Under a hypothesis, a feature may only match features within 12° of where it is predicted to land, with Lowe's ratio test at 0.8.</li>
-  <li><strong>Rotation RANSAC.</strong> 3,000 iterations: sample 2 ray pairs, solve the rotation with the Kabsch/SVD method, count inliers within 1°. The best hypothesis is refined on all inliers.</li>
-  <li><strong>Global bundle adjustment.</strong> Rotations are chained along the strongest pairs, then refined jointly with a robust (soft-L1) least squares on ‖<b>a</b> × <b>b</b>‖ for every matched ray pair. Pairs with RMS error above 3° are dropped if the graph stays connected. Finally the horizon is levelled by averaging each photo's "up" direction.</li>
-</ol>
-
+<p>
+We first detect distinctive features in each panorama and identify candidate matches based on their local appearance. We remove ambiguous matches and reject outliers that are inconsistent with a shared rotation. Using the retained correspondences, we estimate the optimal 3D rotation that best aligns the matched feature directions. Finally, we jointly refine the rotations across all panoramas before stitching them together.
+</p>
 <figure>
   <img src="assets/img/ball_stitch_slide.jpg" alt="Slide: two single views become two single-view panoramas, warped via feature alignment into a large integrated panorama">
   <figcaption><strong>Figure 4.</strong> Two photos → two single-view panoramas → aligned and blended into one panorama.</figcaption>
@@ -324,13 +321,9 @@
 
 <h3>4.6&nbsp;&nbsp;Sharpening</h3>
 <p>The unwarped panorama is soft: a 3072-pixel-wide panorama is reconstructed from a ball that was only a few hundred pixels across. We sharpen each single-view panorama before the final stitch (re-using the rotations found in 4.4), with a pipeline built in <a href="https://github.com/alone10124/cs180_final_project/blob/the_working_final/sharpen_ball.ipynb"><code>sharpen_ball.ipynb</code></a>:</p>
-<ol>
-  <li><strong>Colour correction.</strong> Gold ornaments tint everything yellow. We undo the tint either with a grey-world gain or by dividing by the reflectance of gold (F<sub>0</sub> ≈ (1.0, 0.77, 0.34)), fading the correction out near clipped highlights, and remove 80% of the per-channel haze floor in linear RGB.</li>
-  <li><strong>Confidence, no-data and artifact maps.</strong> Confidence combines chroma noise and brightness; no-data regions are large dark components; "artifacts" are fine-period stripes from the unwarping, detected by the ratio of fine-band to coarse-band energy.</li>
-  <li><strong>Evidence map.</strong> Evidence = √confidence × structure, where structure is gradient energy above the image's own floor times structure-tensor coherence<sup>2</sup>. It is high on real edges (window frames, door, lights) and low on noise.</li>
-  <li><strong>Diffusion-prior restoration on tangent views.</strong> HYPIR [<a href="#r-hypir">4</a>], a one-step restorer built on Stable Diffusion 2.1, runs on 16 overlapping 100° perspective views (2× upscale), which are blended back to the panorama. Running on perspective views matters: diffusion models are trained on ordinary photos, not on stretched equirectangular images.</li>
-  <li><strong>Gated acceptance.</strong> The restored result replaces the input in proportion to the evidence map, with the per-pixel change capped, and no change at all in no-data, pole or artifact regions. This is what keeps the restorer honest: it may sharpen an edge we measured, but not invent one where we measured nothing.</li>
-</ol>
+<p>
+We first correct the ornament’s color tint and identify regions with reliable visual structure. We then apply a diffusion-based restoration model to overlapping perspective views of each panorama to sharpen blurred details, and blend the enhanced views back together. Finally, we selectively combine the sharpened result with the original panorama, allowing stronger enhancement where clear edges support it and limiting changes in noisy or unobserved regions.
+</p>
 <figure>
   <img src="assets/img/sharpen_crop_compare.jpg" alt="Crop of the window before (left) and after (right) sharpening: blinds, window frame and plants become crisp">
   <figcaption><strong>Figure 5.</strong> The window region of one single-view panorama before (left) and after (right) colour correction and gated sharpening.</figcaption>
@@ -351,12 +344,12 @@
 <h3>5.1&nbsp;&nbsp;Where was the camera?</h3>
 <p>Unlike the sphere, the cylinder's reflection depends on the full camera pose relative to the can, so we must recover it. We used two approaches:</p>
 <ul>
-  <li><strong>ArUco / ChArUco board.</strong> The phone is calibrated once by filming the board from many tilted angles. Each frame's pose then comes from the board corners: about 0.03° and 0.3&nbsp;mm of error on synthetic videos.</li>
-  <li><strong>Structure from motion (board-free).</strong> COLMAP on all photos (on our sets every photo registered, with a mean reprojection error of about 0.8–1.2&nbsp;px), followed by fitting the can itself (below). The can's printed label gives SfM texture to match, but its mirror-like areas do not, so most points land on the label and on the room. A silhouette-only fallback uses the can's two side walls, rim and base to fix five of the six pose numbers, and the label's shift to fix rotation about the axis: about 1° accuracy, 40× worse than the board.</li>
+  <li><strong>ArUco / ChArUco board.</strong> We place a paper filled with ArUco codes under each coke can. Based on the standard ArUco algorithm, we can infer about the position of the camera plane relative to the ArUco paper.</li>
+  <li><strong>Structure from motion (board-free).</strong> COLMAP on all photos (on our sets every photo registered, with a mean reprojection error of about 0.8–1.2&nbsp;px), followed by fitting the can itself (below). The can's printed label gives SfM texture to match. In this project, we find SFM not reliable for coke can setting because of the reflective nature of its surface.</li>
 </ul>
 
 <h3>5.2&nbsp;&nbsp;Finding and fitting the cans</h3>
-<p>An open-vocabulary detector (OWLv2) proposes the cans and SAM produces their masks. A cylinder (axis, radius, height) is fitted per can to the silhouettes in all views at once, then refined with edges; badly registered cameras are moved as blocks and missed cans are re-detected. Across our sets the fitted cylinders overlap the masks with a mean IoU of 0.92–0.94.</p>
+<p>An open-vocabulary detector (OWLv2) proposes the cans and SAM produces their masks. A cylinder (axis, radius, height) is fitted per can to the silhouettes in all views at once, then refined with edges; badly registered cameras are moved as blocks and missed cans are re-detected.</p>
 <figure class="wide">
   <img src="assets/img/can_points.jpg" alt="Three photos of the can with SfM feature points overlaid; green points cluster on the can's printed label">
   <figcaption><strong>Figure 7a.</strong> Structure-from-motion points in three of the photos. Green points lie on the can and are used to place it; the rest anchor the cameras to the room.</figcaption>
@@ -371,8 +364,7 @@
 <p class="eq"><b>r</b> = <b>d</b> − 2 (<b>d</b>·<b>n</b>) <b>n</b>.</p>
 <p>Aluminium is not a perfect mirror and the printed ink adds its own colour, so a pixel's colour is modelled as</p>
 <p class="eq"><var>I</var>(<b>x</b>) = <var>L</var>(<var>s</var>, <var>h</var>) + <var>F</var>(cos <var>θ</var><sub>i</sub>) · <var>E</var>(<b>r</b>),</p>
-<p>where <var>L</var> is the label colour at surface coordinates (angle <var>s</var>, height <var>h</var>), <var>E</var> is the environment we want, and <var>F</var> is the Fresnel reflectance (Schlick's approximation, <var>F</var> = <var>F</var><sub>0</sub> + (1 − <var>F</var><sub>0</sub>)(1 − cos <var>θ</var><sub>i</sub>)<sup>5</sup>), which makes the can more mirror-like at grazing angles. All arithmetic is done in linear light.</p>
-<p>One property of the cylinder shapes everything that follows: because the normal has no vertical component, reflection keeps the ray's vertical component, <var>r<sub>z</sub></var> = <var>d<sub>z</sub></var>. A can standing on a table can only show the room at the elevations from which the camera looks at it, which is a band around the horizon.</p>
+<p>where <var>L</var> is the label colour at surface coordinates (angle <var>s</var>, height <var>h</var>), <var>E</var> is the environment we want, and <var>F</var> is the Fresnel reflectance (Schlick's approximation, <var>F</var> = <var>F</var><sub>0</sub> + (1 − <var>F</var><sub>0</sub>)(1 − cos <var>θ</var><sub>i</sub>)<sup>5</sup>), which makes the can more mirror-like at grazing angles.</p>
 
 <h3>5.4&nbsp;&nbsp;Subtracting the label</h3>
 <p>The label is fixed to the can while the reflection slides across it as the camera moves. We warp every frame into the can's surface coordinates (angle × height) and take, per texel, a robust statistic over time as the label estimate. The per-texel <strong>minimum</strong> worked best on simulated printed cans (18.8&nbsp;dB, against 19.0&nbsp;dB with the true label); the median was much worse (9.5&nbsp;dB) because a reflection that only partly crosses a texel survives in the median. Frame minus label is the reflection.</p>
@@ -382,7 +374,7 @@
 </figure>
 
 <h3>5.5&nbsp;&nbsp;Putting the pixels on the panorama</h3>
-<p>Every reflection sample is splatted into an equirectangular panorama at its direction <b>r</b>, weighted by Fresnel strength, pixel footprint and viewing angle; the accumulated weight is the coverage mask, and unobserved directions are left dark blue rather than filled. When several cans are used, each can's panorama is first built in its own frame (up = can axis) and then rotated into the world frame.</p>
+<p>Every reflection sample is splatted into an equirectangular panorama at its direction <b>r</b>, weighted by Fresnel strength, pixel footprint and viewing angle. The unobserved directions are left dark blue.</p>
 <h3>5.6&nbsp;&nbsp;Validation in simulation, and a learned restorer</h3>
 <p>Before touching real photos we checked every convention in simulation. With a perfect mirror can and 60 frames, the reconstructed panorama matches the true room at 31.5&nbsp;dB inside the 56% of the sphere that is covered. One frame covers 13% of the sphere; about 8 frames reach most of what an orbit can give. We also trained U-Net and ViT-style networks on 10,000 simulated (blurry panorama, sharp panorama) pairs; on held-out simulated rooms the best (U-Net with an LPIPS loss) improved PSNR from 17.7&nbsp;dB (classical) to 23.6&nbsp;dB and LPIPS from 0.53 to 0.23.</p>
 <figure class="narrow">
@@ -404,8 +396,7 @@
 
 <!-- ============================================================ -->
 <section id="stitch-order">
-<h2>6&nbsp;&nbsp;Stitch before or after the panorama?</h2>
-<p>The two pipelines combine views at opposite ends, and the reason is <strong>resolution and coverage per photo</strong>.</p>
+<h2>6&nbsp;&nbsp;Comparison between Christmas Ball and Coke Can</h2>
 <div class="compare">
   <div class="card ball-card">
     <h4>Ball: stitch <em>after</em> unwarping</h4>
@@ -416,18 +407,14 @@
     <p>One frame of a cylinder covers about 13% of the sphere, as a thin, label-contaminated, heavily stretched strip. Two frames rarely share enough reflected detail to match features, so alignment must come from outside the reflection: the camera's pose relative to the can (board or SfM). Each pixel is placed directly on one global panorama.</p>
   </div>
 </div>
-<p>Put differently: the sphere gives each view enough resolution over a large enough area to be self-registering; the cylinder does not, so it has to borrow geometry from the scene, and every error in that borrowed geometry flows straight into the panorama.</p>
+<p>The main takeaway is that coke can is way more challenging than spherical ball. (A) For a sphere, its 3D position can be inferred naturally by exploiting its geometric property. For a coke can, we have to utilize the SFM or ArUco, which introduces additional errors. (B) Sphere generally cover a broader range of views while coke's reflected features are much narrower. (C) A christmas ball is a pure reflective object while coke can's surface contains diffusive brand labels and texts.</p>
 </section>
 
 <!-- ============================================================ -->
 <section id="pano2room">
 <h2>7&nbsp;&nbsp;From one panorama to a 3D room: Pano2Room</h2>
 <p>A panorama shows everything from a single point but nothing behind objects. Pano2Room [<a href="#r-p2r">1</a>] fills that gap with learned priors:</p>
-<ol>
-  <li><strong>Geometry from one panorama.</strong> Monocular depth and normal networks (Omnidata DPT) applied to perspective views are fused into a consistent panoramic distance map, and an initial mesh is built from it.</li>
-  <li><strong>Iterative panoramic RGB-D inpainting.</strong> The mesh is rendered as a panorama from new camera positions along a trajectory. Holes revealed by the new viewpoint (behind furniture, around corners) are filled by a panorama/perspective fusion inpainter (Stable Diffusion 2 inpainting plus LaMa), their depth is estimated, and the new geometry is merged into the mesh. Our run produced eight such rendered/inpainted panoramas.</li>
-  <li><strong>3D Gaussian Splatting.</strong> The mesh and the pseudo novel views supervise a 3D Gaussian-splat scene (3,000 optimisation iterations), which renders in real time.</li>
-</ol>
+
 <p>We ran the official implementation (pinned commit) in Colab on an A100 with a reproducible setup notebook, <a href="https://github.com/alone10124/cs180_final_project/blob/the_working_final/Pano2Room_Your_Panorama.ipynb"><code>Pano2Room_Your_Panorama.ipynb</code></a>, which builds a CUDA 11.8 environment, caches it on Drive, resizes the input to 2048×1024 and writes the <code>3DGS.ply</code>, render and depth videos per run. The optional SDFT fine-tuning of the inpainter was skipped. Pano2Room does not recover metric scale and its unobserved surfaces are estimates, not measurements.</p>
 <figure class="pair">
   <img src="assets/img/p2r_inpainted_view.jpg" alt="Pano2Room inpainted panorama rendered from a new viewpoint in the Christmas room">
