@@ -11,7 +11,7 @@ Everyone with write access to this repository can edit the page.
 - Styles: `assets/style.css`. 360° viewer and contents highlighting: `assets/viewer.js` (no dependencies).
 - Figures: `assets/img/` (JPEG, at most 2048 px wide). Videos: `assets/video/` (H.264 MP4).
 - The pipeline diagram is inline SVG in `index.html` (section "Pipeline at a glance").
-- Team reflections: replace the placeholder text in section 10 ("Team reflections").
+- Team reflections: replace the placeholder text in section 7 ("Team reflections").
 
 ## Preview locally
 
