@@ -16,7 +16,14 @@
       SW = Math.min(img.naturalWidth, 2048); SH = Math.round(SW / 2);
       const c = document.createElement('canvas'); c.width = SW; c.height = SH;
       const cx = c.getContext('2d'); cx.drawImage(img, 0, 0, SW, SH);
-      src = cx.getImageData(0, 0, SW, SH).data;
+      try { src = cx.getImageData(0, 0, SW, SH).data; }
+      catch (e) {
+        // Opened from disk (file://): the browser blocks reading the pixels, so show the flat panorama instead.
+        const flat = document.createElement('img');
+        flat.src = img.src; flat.alt = root.getAttribute('aria-label') || '';
+        root.replaceWith(flat);
+        return;
+      }
       resize();
     };
     img.src = root.dataset.src;

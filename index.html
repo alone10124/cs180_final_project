@@ -3,30 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D Panorama Reconstruction from Reflective Objects · CS 180 Final Project</title>
+<title>Relive the Moment: 3D Room Reconstruction from a Christmas Ball · CS 180 Final Project</title>
 <meta name="description" content="CS 180 final project: reconstructing a 360° panorama and a 3D room from photos of a Christmas ball and a soda can.">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="assets/style.css?v=17">
+<script>
+  try { document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch (e) {}
+</script>
 </head>
 <body>
+<button class="theme-toggle" type="button" aria-label="Switch to dark mode">
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+</button>
 
 <header class="hero">
   <div class="hero-inner">
     <p class="kicker">CS 180 · Final Project · Fall 2026</p>
-    <h1>3D Panorama Reconstruction from Reflective Objects</h1>
+    <h1>Relive the Moment:<br><span class="nowrap">3D Room Reconstruction</span> <span class="nowrap">from a Christmas Ball</span></h1>
     <p class="authors">Neil Chen<sup>*</sup> · Yuxiang Liu<sup>*</sup> · Roy Yao<sup>*</sup> · Maixin Zhang<sup>*</sup></p>
-    <p class="equal"><sup>*</sup>Equal contribution; names in alphabetical order.</p>
+    <p class="equal"><sup>*</sup>Equal contribution. Names are listed in alphabetical order.</p>
     <p class="links">
-      <a href="https://github.com/alone10124/cs180_final_project/tree/the_working_final">Christmas-ball code</a>
-      <a href="https://github.com/alone10124/cs180_final_project/tree/sodacan-pipeline">Soda-can code</a>
-      <a href="https://github.com/alone10124/cs180_final_project/blob/the_working_final/Pano2Room_Your_Panorama.ipynb">Pano2Room notebook</a>
+      <a href="https://github.com/alone10124/cs180_final_project/tree/the_working_final"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View code on GitHub<span class="arrow" aria-hidden="true">↗</span></a>
     </p>
   </div>
   <figure class="teaser">
     <img src="assets/img/xmas_pano_sharpened.jpg" alt="360-degree panorama of a living room with a Christmas tree, recovered from photos of a Christmas ornament">
-    <figcaption>The whole room, recovered from two photos of one ornament hanging on the tree: unwarped, aligned, stitched and sharpened into a 360° panorama. Pano2Room then turns this one image into a 3D room (<a href="#results">results</a>).</figcaption>
   </figure>
 </header>
 
@@ -36,15 +40,13 @@
   <ol>
     <li><a href="#intro">Introduction</a></li>
     <li><a href="#related">Related work</a></li>
-    <li><a href="#method">Methodology</a></li>
+    <li><a href="#method">Methods</a></li>
     <li><a href="#results">Results</a></li>
-    <li><a href="#insights">Analysis &amp; insights</a></li>
-    <li><a href="#reflections">Team reflections</a></li>
-    <li><a href="#conclusion">Conclusion &amp; future work</a></li>
+    <li><a href="#insights">Discussions</a></li>
+    <li><a href="#conclusion">Conclusion</a></li>
     <li><a href="#ack">Acknowledgements</a></li>
     <li><a href="#refs">References</a></li>
-    <li><a href="#appendix">Appendix A: soda-can pipeline</a></li>
-    <li><a href="#appendix-b">Appendix B: flow-matching model</a></li>
+    <li><a href="#appendix">Appendix</a></li>
   </ol>
 </nav>
 
@@ -56,13 +58,13 @@
 
 <p>It is Christmas Eve, and you are sitting by the tree with your friends when you snap a few photos of a shiny ornament. A year later, the memory of that party returns, but those photographs are all you have. Look closely, however, and the Christmas ball reveals a reflection of the entire room. Our project asks whether we can reconstruct that reflected environment as a 3D scene, allowing you to step back inside and relive that happy moment.</p>
 <figure>
-  <img src="assets/img/overview_slide.jpg" alt="Storyboard: friends around a Christmas tree; one person photographs an ornament; later they remember the moment; a phone photo of the ornament becomes a 3D room you can step into">
+  <img src="assets/img/overview.jpg?v=3" alt="Storyboard: friends around a Christmas tree, one person photographs an ornament, later they remember the moment, and a phone photo of the ornament becomes a 3D room you can step into">
   <figcaption>The motivating story: a photo of an ornament on the tree, taken on the day, is enough to step back into the room later.</figcaption>
 </figure>
 
 <p>Our project turns a few ordinary phone photos of a reflective Christmas ornament into a complete view of the surrounding room. By combining the different reflections, we recover a recognizable 360° panorama and transform it into a navigable 3D scene.</p>
 
-<p>We also explored reflective soda cans as an extension of the core idea. However, due to several limitations, the resulting reconstructions were blurred and low-detail. We include that extension in <a href="#appendix">Appendix&nbsp;A</a>.</p>
+<p>We also explored reflective soda cans as an extension of the core idea. However, due to several limitations, the resulting reconstructions were blurred and low-detail. We include that extension in <a href="#appendix-a">Appendix&nbsp;A</a>.</p>
 
 <h3>Contributions</h3>
 <ul>
@@ -84,9 +86,9 @@
 
 <!-- ============================================================ -->
 <section id="method">
-<h2>3&nbsp;&nbsp;Methodology</h2>
-<p>All photos were taken with phones in manual mode with <strong>ISO, shutter speed and white balance held constant</strong> within a capture for consitent background color. Note that the pipeline only takes RGB images as inputs, and no depth images are needed, which differs our work from previous works.</p>
-<p>A few photographs of one reflective ornament are enough to recover the room around it. Each photograph is unwarped into a partial panorama; those views are aligned, sharpened and stitched before Pano2Room lifts the finished panorama into 3D. The diagram below summarizes the complete Christmas-ball pipeline before we explain each stage.</p>
+<h2>3&nbsp;&nbsp;Methods</h2>
+<p>All photos were taken with phones in manual mode with <strong>ISO, shutter speed and white balance held constant</strong> within each capture, so the background color stays consistent across photos. Note that the pipeline takes only RGB images as input and needs no depth images, which distinguishes our work from previous work.</p>
+<p>A few photographs of one reflective ornament are enough to recover the room around it. Each photograph is unwarped into a partial panorama. Those views are aligned, sharpened and stitched before Pano2Room lifts the finished panorama into 3D. The diagram below summarizes the complete Christmas-ball pipeline before we explain each stage.</p>
 
 <figure class="wide diagram">
 <svg viewBox="0 0 1120 330" role="img" aria-labelledby="ball-pipe-title ball-pipe-desc" xmlns="http://www.w3.org/2000/svg">
@@ -112,71 +114,483 @@
   <g class="node out"><rect x="938" y="247" width="144" height="48" rx="12"/><text x="1010" y="277" class="nt">3D room</text></g>
   <path d="M910,157 C926,157 926,91 936,91" class="edge ball-e" marker-end="url(#arrB)"/><path d="M1010,127 L1010,149" class="edge shared-e" marker-end="url(#arrS)"/><path d="M1010,223 L1010,245" class="edge shared-e" marker-end="url(#arrS)"/>
 </svg>
-<figcaption><strong>Figure 1.</strong> The Christmas-ball pipeline. Each photo becomes a partial panorama; alignment and evidence-gated sharpening feed a multiband stitch, followed by panorama-to-3D reconstruction.</figcaption>
+<figcaption><strong>Figure 1.</strong> The Christmas-ball pipeline. Each photo becomes a partial panorama. Alignment and evidence-gated sharpening feed a multiband stitch, followed by panorama-to-3D reconstruction.</figcaption>
 </figure>
 
 <p>This section expands Figure&nbsp;1 stage by stage: find the ball (3.1–3.2), unwarp each photo into a panorama (3.3), align and stitch the panoramas (3.4–3.5), sharpen (3.6) and lift the result into 3D with Pano2Room (3.7).</p>
-<p>A sphere has a nice geometry property: its shape is fully described by a centre and a radius in the image. We can exploit this property to infer about how far away the ball is from the image plane. Intuitively, the ball's diameter will appear to be larger in the image if it stays close to the image plane. We therefore need <strong>no camera position, no depth and no background model</strong>, only the camera's focal length (read from EXIF) and the ball's outline.</p>
-
-<figure>
-  <img src="assets/img/ball_geometry_slide.jpg" alt="Slide: the ball's diameter in the image gives its 3D position relative to the image plane by simple geometry; backward mapping then gives a panorama from a single view">
-  <figcaption><strong>Figure 2.</strong> From a single photo: the ball's image diameter fixes where the ball is relative to the camera; backward mapping then gives a panorama from that one view.</figcaption>
-</figure>
+<p>A sphere has a useful geometric property: its outline in the image is fully described by a center and a radius. We can exploit this to infer how far the ball is from the camera. Intuitively, the closer the ball is to the camera, the larger its diameter appears in the image. We therefore need <strong>no camera position, no depth and no background model</strong>, only the camera's focal length (read from EXIF) and the ball's outline.</p>
 
 <h3>3.1&nbsp;&nbsp;Finding the ball</h3>
-<p>We first locate the ball in the image. To do this, We first downsample the image by 4, blur the image, and run a Hough circle transform for radii between 1/8 and 0.4 of the image width. For each candidate (up to 15) we refine the circle at full resolution: along 720 rays from the centre we pick the strongest radial image gradient within ±15% of the radius, then fit a circle to those edge points with RANSAC. The arcs at the top (the metal cap and hook) and at the bottom are skipped because they are not part of the sphere's outline. A candidate is accepted only if at least 25% of the sampled edge points support it and the circle sits fully inside the frame with a 20% margin.</p>
+<p>We first locate the ball in the image. To do this, we downsample the image by a factor of 4, blur it and run a Hough circle transform for radii between 1/8 and 0.4 of the image width. For each candidate (up to 15) we refine the circle at full resolution: along 720 rays from the center we pick the strongest radial image gradient within ±15% of the radius, then fit a circle to those edge points with RANSAC. The arcs at the top (the metal cap and hook) and at the bottom are skipped because they are not part of the sphere's outline. A candidate is accepted only if at least 25% of the sampled edge points support it and the circle sits fully inside the frame with a 20% margin.</p>
+<figure class="wide diagram">
+<svg viewBox="0 0 1120 328" role="img" aria-labelledby="i1-t i1-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="i1-t">Finding the ball</title>
+  <desc id="i1-d">A photo of the tree, the ball outline traced from its edges, and the resulting center and radius.</desc>
+  <defs><marker id="i1-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
+  <rect x="14" y="14" width="350" height="300" rx="16" class="il-panel"/>
+  <text x="189" y="292" class="il" style="text-anchor:middle"><tspan class="il-num">1</tspan>  A photo of the tree</text>
+  <path d="M130,62 L101,138.5 L159,138.5 Z" class="il-tree"/>
+  <path d="M130,104.5 L87.8,184.4 L172.2,184.4 Z" class="il-tree"/>
+  <path d="M130,147 L77.3,232 L182.7,232 Z" class="il-tree"/>
+  <rect x="119.8" y="232" width="20.4" height="17" class="il-trunk"/>
+  <path d="M130,50.1 l5.1,10.2 l-10.2,0 Z" class="il-star"/>
+  <line x1="232" y1="106.5" x2="232" y2="114.6" class="il-line"/>
+  <rect x="226.6" y="114" width="10.8" height="6.6" rx="2" class="il-cap"/>
+  <circle cx="232" cy="150" r="30" class="il-ball"/>
+  <ellipse cx="220.6" cy="138" rx="5.4" ry="3.3" transform="rotate(-35 220.6 138)" class="il-shine"/>
+  <rect x="385" y="14" width="350" height="300" rx="16" class="il-panel"/>
+  <text x="560" y="292" class="il" style="text-anchor:middle"><tspan class="il-num">2</tspan>  Trace its outline</text>
+  <line x1="560" y1="48.5" x2="560" y2="67.4" class="il-line"/>
+  <rect x="547.4" y="66" width="25.2" height="15.4" rx="2" class="il-cap"/>
+  <circle cx="560" cy="150" r="70" class="il-ball"/>
+  <ellipse cx="533.4" cy="122" rx="12.6" ry="7.7" transform="rotate(-35 533.4 122)" class="il-shine"/>
+  <circle cx="560" cy="150" r="70" class="il-trace"/>
+  <circle cx="605" cy="96.4" r="4.5" class="il-dot"/>
+  <circle cx="620.6" cy="115" r="4.5" class="il-dot"/>
+  <circle cx="628.9" cy="137.8" r="4.5" class="il-dot"/>
+  <circle cx="628.9" cy="162.2" r="4.5" class="il-dot"/>
+  <circle cx="620.6" cy="185" r="4.5" class="il-dot"/>
+  <circle cx="515" cy="203.6" r="4.5" class="il-dot"/>
+  <circle cx="499.4" cy="185" r="4.5" class="il-dot"/>
+  <circle cx="491.1" cy="162.2" r="4.5" class="il-dot"/>
+  <circle cx="491.1" cy="137.8" r="4.5" class="il-dot"/>
+  <circle cx="499.4" cy="115" r="4.5" class="il-dot"/>
+  <rect x="756" y="14" width="350" height="300" rx="16" class="il-panel"/>
+  <text x="931" y="292" class="il" style="text-anchor:middle"><tspan class="il-num">3</tspan>  Center and size</text>
+  <line x1="931" y1="48.5" x2="931" y2="67.4" class="il-line"/>
+  <rect x="918.4" y="66" width="25.2" height="15.4" rx="2" class="il-cap"/>
+  <circle cx="931" cy="150" r="70" class="il-ball"/>
+  <ellipse cx="904.4" cy="122" rx="12.6" ry="7.7" transform="rotate(-35 904.4 122)" class="il-shine"/>
+  <circle cx="931" cy="150" r="5" class="il-dot"/>
+  <path d="M931,150 L996,150" class="il-arrow" marker-end="url(#i1-a)"/>
+  <text x="963" y="140" class="il-sm" style="text-anchor:middle">radius</text>
+  <path d="M364,150 L383,150" class="il-arrow" marker-end="url(#i1-a)"/>
+  <path d="M735,150 L754,150" class="il-arrow" marker-end="url(#i1-a)"/>
+</svg>
+<figcaption><strong>Figure 2.</strong> Finding the ball. A Hough transform on a downsampled photo proposes circles. Each candidate is refined at full resolution from radial edge points, skipping the cap and the bottom arc, and fitted with RANSAC, which gives the ball's center and radius.</figcaption>
+</figure>
 
 <h3>3.2&nbsp;&nbsp;Geometry: where is the ball?</h3>
-<p>After locating the circle of the ball's projection in the image, we can determine two things: (A) the pixel of the ball's center in the image (B) the length of the ball's projected radius in the image. Let the camera have focal length <var>f</var> (pixels, from the 35&nbsp;mm-equivalent focal length: <var>f</var> = <var>f</var><sub>35</sub>/43.27 × image diagonal) and principal point at the image centre. We connect the principal point and ball's centre pixel and this will give a unit ray <b>u</b> toward the ball's centre in the image frame. Denote the ball's projected raius in the image as <var>R</var> in terms of pixel. Let <var>α</var> = arctan(<var>R</var>/<var>f</var>). Measured in units of the ball's own radius, the ball centre is at</p>
+<p>After locating the circle of the ball's projection in the image, we know two things: (A) the pixel at the ball's center and (B) the length of the ball's projected radius. Let the camera have focal length <var>f</var> (pixels, from the 35&nbsp;mm-equivalent focal length: <var>f</var> = <var>f</var><sub>35</sub>/43.27 × image diagonal) and principal point at the image center. Connecting the principal point to the ball's center pixel gives a unit ray <b>u</b> toward the ball's center in the camera frame. Denote the ball's projected radius in the image by <var>R</var>, in pixels. Let <var>α</var> = arctan(<var>R</var>/<var>f</var>). Measured in units of the ball's own radius, the ball center is at</p>
 <p class="eq"><b>C</b> = <b>u</b> / sin <var>α</var>.</p>
-<p> The above equation gives us the 3D position of the ball in the camera frame in units of the ball's radius. Note that we do not need to know the ball's radius since the room is much farther away than the ball's radii, only <em>directions</em> matter.</p>
+<p>This equation gives the 3D position of the ball in the camera frame, in units of the ball's radius. We never need the ball's actual radius: the room is much farther away than the ball is large, so only <em>directions</em> matter.</p>
 
 <h3>3.3&nbsp;&nbsp;Backward mapping to a panorama</h3>
 <p>We fill each panorama pixel by asking where it comes from (backward mapping, as in our image-warping projects, so there are no holes). A panorama pixel at longitude <var>θ</var> and latitude <var>φ</var> is a world direction <b>r</b>. We need the point <b>P</b> on the sphere whose mirror reflection of the camera ray <b>v</b> is <b>r</b>. By the law of reflection the normal is the half-vector between <b>r</b> and the reversed viewing ray, so we iterate</p>
 <p class="eq"><b>n</b> ← normalize(<b>r</b> − <b>v</b>),&nbsp;&nbsp; <b>P</b> ← <b>C</b> + <b>n</b>,&nbsp;&nbsp; <b>v</b> ← <b>P</b> / ‖<b>P</b>‖</p>
-<p>starting from <b>v</b> = <b>u</b>; six iterations converge to sub-pixel accuracy. Projecting <b>P</b> with the pinhole model gives the source pixel, which we sample bilinearly with <code>cv2.remap</code>.</p>
+<p>starting from <b>v</b> = <b>u</b>. Six iterations converge to sub-pixel accuracy. Projecting <b>P</b> with the pinhole model gives the source pixel, which we sample bilinearly with <code>cv2.remap</code>. Figure&nbsp;9 shows the result for one photo.</p>
 
-<figure class="wide">
-  <img src="assets/img/xmas_single_view.jpg" alt="Single-view panorama unwarped from one photo of the ornament; the centre shows the photographer, black regions at left and right are the blind spot behind the ball">
-  <figcaption><strong>Figure 3.</strong> One photo of the ornament, unwarped. The centre column looks back at the camera (and the photographer). The black shapes at the left and right edges are directions behind the ball, which it can never reflect toward the camera, plus grazing angles where the weight is zero.</figcaption>
+<figure class="wide diagram">
+<svg viewBox="0 0 1120 398" role="img" aria-labelledby="i2-t i2-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="i2-t">Mirror-ball geometry</title>
+  <desc id="i2-d">Rays from the camera bounce off the ball toward a window, a lamp and the tree. Unwarping places every reflected direction into a panorama.</desc>
+  <defs><marker id="i2-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
+  <rect x="14" y="14" width="640" height="370" rx="16" class="il-panel"/>
+  <text x="334" y="362" class="il" style="text-anchor:middle"><tspan class="il-num">1</tspan>  Light bounces off the ball into the room</text>
+  <rect x="68" y="165.7" width="44" height="28.6" rx="5.5" class="il-cam"/>
+  <rect x="80.1" y="159.1" width="15.4" height="7" rx="2" class="il-cam"/>
+  <circle cx="91.1" cy="180" r="9.2" class="il-lens"/>
+  <circle cx="400" cy="180" r="60" class="il-ball"/>
+  <ellipse cx="377.2" cy="156" rx="10.8" ry="6.6" transform="rotate(-35 377.2 156)" class="il-shine"/>
+  <path d="M114,175.6 L369.8,128.1" class="il-ray"/>
+  <path d="M369.8,128.1 L411.1,79.2" class="il-ray-out" marker-end="url(#i2-a)"/>
+  <path d="M114,177.5 L346.4,153.1" class="il-ray"/>
+  <path d="M346.4,153.1 L313.8,98" class="il-ray-out" marker-end="url(#i2-a)"/>
+  <path d="M114,183.8 L357.5,222.4" class="il-ray"/>
+  <path d="M357.5,222.4 L367.4,285.6" class="il-ray-out" marker-end="url(#i2-a)"/>
+  <rect x="411.7" y="30.7" width="40" height="44" rx="2" class="il-window"/>
+  <line x1="431.7" y1="30.7" x2="431.7" y2="74.7" class="il-line"/>
+  <line x1="411.7" y1="52.7" x2="451.7" y2="52.7" class="il-line"/>
+  <circle cx="297.5" cy="70.4" r="8" class="il-lamp"/>
+  <line x1="309.5" y1="70.4" x2="314.3" y2="70.4" class="il-line"/>
+  <line x1="306" y1="78.9" x2="309.4" y2="82.3" class="il-line"/>
+  <line x1="297.5" y1="82.4" x2="297.5" y2="87.2" class="il-line"/>
+  <line x1="289" y1="78.9" x2="285.6" y2="82.3" class="il-line"/>
+  <line x1="285.5" y1="70.4" x2="280.7" y2="70.4" class="il-line"/>
+  <line x1="289" y1="62" x2="285.6" y2="58.6" class="il-line"/>
+  <line x1="297.5" y1="58.4" x2="297.5" y2="53.6" class="il-line"/>
+  <line x1="306" y1="62" x2="309.4" y2="58.6" class="il-line"/>
+  <path d="M372.3,293.2 L364.4,313.9 L380.1,313.9 Z" class="il-tree"/>
+  <path d="M372.3,304.7 L360.9,326.3 L383.7,326.3 Z" class="il-tree"/>
+  <path d="M372.3,316.2 L358,339.2 L386.5,339.2 Z" class="il-tree"/>
+  <rect x="369.5" y="339.2" width="5.5" height="4.6" class="il-trunk"/>
+  <path d="M372.3,290 l1.4,2.8 l-2.8,0 Z" class="il-star"/>
+  <path d="M660,180 L700,180" class="il-arrow" marker-end="url(#i2-a)"/>
+  <rect x="706" y="14" width="400" height="370" rx="16" class="il-panel"/>
+  <text x="906" y="362" class="il" style="text-anchor:middle"><tspan class="il-num">2</tspan>  Unwarp into a panorama</text>
+  <rect x="730" y="104" width="352" height="150" rx="8" class="il-strip"/>
+  <rect x="780.4" y="137" width="54" height="60" rx="2" class="il-window"/>
+  <line x1="807.4" y1="137" x2="807.4" y2="197" class="il-line"/>
+  <line x1="780.4" y1="167" x2="834.4" y2="167" class="il-line"/>
+  <circle cx="846.2" cy="134" r="9" class="il-lamp"/>
+  <line x1="859.7" y1="134" x2="865.1" y2="134" class="il-line"/>
+  <line x1="855.7" y1="143.5" x2="859.5" y2="147.4" class="il-line"/>
+  <line x1="846.2" y1="147.5" x2="846.2" y2="152.9" class="il-line"/>
+  <line x1="836.6" y1="143.5" x2="832.8" y2="147.4" class="il-line"/>
+  <line x1="832.7" y1="134" x2="827.3" y2="134" class="il-line"/>
+  <line x1="836.6" y1="124.5" x2="832.8" y2="120.6" class="il-line"/>
+  <line x1="846.2" y1="120.5" x2="846.2" y2="115.1" class="il-line"/>
+  <line x1="855.7" y1="124.5" x2="859.5" y2="120.6" class="il-line"/>
+  <circle cx="877.8" cy="134" r="9" class="il-lamp"/>
+  <line x1="891.3" y1="134" x2="896.7" y2="134" class="il-line"/>
+  <line x1="887.4" y1="143.5" x2="891.2" y2="147.4" class="il-line"/>
+  <line x1="877.8" y1="147.5" x2="877.8" y2="152.9" class="il-line"/>
+  <line x1="868.3" y1="143.5" x2="864.5" y2="147.4" class="il-line"/>
+  <line x1="864.3" y1="134" x2="858.9" y2="134" class="il-line"/>
+  <line x1="868.3" y1="124.5" x2="864.5" y2="120.6" class="il-line"/>
+  <line x1="877.8" y1="120.5" x2="877.8" y2="115.1" class="il-line"/>
+  <line x1="887.4" y1="124.5" x2="891.2" y2="120.6" class="il-line"/>
+  <path d="M997.5,137 L982.2,177.5 L1012.9,177.5 Z" class="il-tree"/>
+  <path d="M997.5,159.5 L975.2,201.8 L1019.8,201.8 Z" class="il-tree"/>
+  <path d="M997.5,182 L969.6,227 L1025.4,227 Z" class="il-tree"/>
+  <rect x="992.1" y="227" width="10.8" height="9" class="il-trunk"/>
+  <path d="M997.5,130.7 l2.7,5.4 l-5.4,0 Z" class="il-star"/>
+  <rect x="730" y="104" width="35.2" height="150" rx="8" class="il-blind"/>
+  <rect x="1046.8" y="104" width="35.2" height="150" rx="8" class="il-blind"/>
+  <circle cx="906" cy="161.1" r="12.1" class="il-person-h"/>
+  <path d="M906,173.2 L906,206.7 M906,206.7 L891.1,242 M906,206.7 L920.9,242 M887.4,184.3 L906,176.9 L924.6,184.3" class="il-line"/>
+</svg>
+<figcaption><strong>Figure 3.</strong> Mirror-ball geometry. Each camera ray <b>v</b> hits the ball at a different point and is reflected about the surface normal <b>n</b> into a different room direction, <b>r</b> = <b>v</b> − 2(<b>v</b>·<b>n</b>)<b>n</b>. Backward mapping collects these directions into one panorama, with a blind spot behind the ball and the photographer at its center.</figcaption>
 </figure>
 
 <h3>3.4&nbsp;&nbsp;Aligning photos taken from different angles</h3>
 <p>Every single-view panorama has a blind spot behind the ball and the photographer in the middle, so we take 2–4 photos from different sides and combine them. Because the room is far away relative to the ball, moving the camera around the ball changes the panorama only by a <strong>3D rotation</strong>. Alignment is therefore a rotation-estimation problem on the sphere, which is the spherical analogue of the homography estimation in Project 4B:</p>
 <p>
-We first detect distinctive features in each panorama and identify candidate matches based on their local appearance. We remove ambiguous matches and reject outliers that are inconsistent with a shared rotation. Using the retained correspondences, we estimate the optimal 3D rotation that best aligns the matched feature directions. Finally, we jointly refine the rotations across all panoramas before stitching them together.
+We first detect distinctive features in each panorama and identify candidate matches based on their local appearance. We remove ambiguous matches and reject outliers that are inconsistent with a shared rotation. Using the retained correspondences, we estimate the 3D rotation that best aligns the matched feature directions. Finally, we jointly refine the rotations across all panoramas before stitching them together.
 </p>
-<figure>
-  <img src="assets/img/ball_stitch_slide.jpg" alt="Slide: two single views become two single-view panoramas, warped via feature alignment into a large integrated panorama">
-  <figcaption><strong>Figure 4.</strong> Two photos → two single-view panoramas → aligned and blended into one panorama.</figcaption>
+<figure class="wide diagram">
+<svg viewBox="0 0 1120 358" role="img" aria-labelledby="i3-t i3-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="i3-t">Aligning panoramas</title>
+  <desc id="i3-d">Two panoramas show the same room shifted. Rotating one onto the other aligns them.</desc>
+  <defs><marker id="i3-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
+  <rect x="14" y="14" width="560" height="330" rx="16" class="il-panel"/>
+  <text x="294" y="322" class="il" style="text-anchor:middle"><tspan class="il-num">1</tspan>  Two photos, two panoramas</text>
+  <rect x="44" y="48" width="500" height="104" rx="8" class="il-strip"/>
+  <rect x="135.3" y="70.9" width="37.4" height="41.6" rx="2" class="il-window"/>
+  <line x1="154" y1="70.9" x2="154" y2="112.5" class="il-line"/>
+  <line x1="135.3" y1="91.7" x2="172.7" y2="91.7" class="il-line"/>
+  <circle cx="209" cy="68.8" r="6.2" class="il-lamp"/>
+  <line x1="218.4" y1="68.8" x2="222.1" y2="68.8" class="il-line"/>
+  <line x1="215.6" y1="75.4" x2="218.3" y2="78.1" class="il-line"/>
+  <line x1="209" y1="78.2" x2="209" y2="81.9" class="il-line"/>
+  <line x1="202.4" y1="75.4" x2="199.7" y2="78.1" class="il-line"/>
+  <line x1="199.6" y1="68.8" x2="195.9" y2="68.8" class="il-line"/>
+  <line x1="202.4" y1="62.2" x2="199.7" y2="59.5" class="il-line"/>
+  <line x1="209" y1="59.4" x2="209" y2="55.7" class="il-line"/>
+  <line x1="215.6" y1="62.2" x2="218.3" y2="59.5" class="il-line"/>
+  <circle cx="254" cy="68.8" r="6.2" class="il-lamp"/>
+  <line x1="263.4" y1="68.8" x2="267.1" y2="68.8" class="il-line"/>
+  <line x1="260.6" y1="75.4" x2="263.3" y2="78.1" class="il-line"/>
+  <line x1="254" y1="78.2" x2="254" y2="81.9" class="il-line"/>
+  <line x1="247.4" y1="75.4" x2="244.7" y2="78.1" class="il-line"/>
+  <line x1="244.6" y1="68.8" x2="240.9" y2="68.8" class="il-line"/>
+  <line x1="247.4" y1="62.2" x2="244.7" y2="59.5" class="il-line"/>
+  <line x1="254" y1="59.4" x2="254" y2="55.7" class="il-line"/>
+  <line x1="260.6" y1="62.2" x2="263.3" y2="59.5" class="il-line"/>
+  <path d="M424,70.9 L413.4,99 L434.6,99 Z" class="il-tree"/>
+  <path d="M424,86.5 L408.5,115.8 L439.5,115.8 Z" class="il-tree"/>
+  <path d="M424,102.1 L404.7,133.3 L443.3,133.3 Z" class="il-tree"/>
+  <rect x="420.3" y="133.3" width="7.5" height="6.2" class="il-trunk"/>
+  <path d="M424,66.5 l1.9,3.7 l-3.7,0 Z" class="il-star"/>
+  <rect x="44" y="168" width="500" height="104" rx="8" class="il-strip"/>
+  <rect x="75.3" y="190.9" width="37.4" height="41.6" rx="2" class="il-window"/>
+  <line x1="94" y1="190.9" x2="94" y2="232.5" class="il-line"/>
+  <line x1="75.3" y1="211.7" x2="112.7" y2="211.7" class="il-line"/>
+  <circle cx="149" cy="188.8" r="6.2" class="il-lamp"/>
+  <line x1="158.4" y1="188.8" x2="162.1" y2="188.8" class="il-line"/>
+  <line x1="155.6" y1="195.4" x2="158.3" y2="198.1" class="il-line"/>
+  <line x1="149" y1="198.2" x2="149" y2="201.9" class="il-line"/>
+  <line x1="142.4" y1="195.4" x2="139.7" y2="198.1" class="il-line"/>
+  <line x1="139.6" y1="188.8" x2="135.9" y2="188.8" class="il-line"/>
+  <line x1="142.4" y1="182.2" x2="139.7" y2="179.5" class="il-line"/>
+  <line x1="149" y1="179.4" x2="149" y2="175.7" class="il-line"/>
+  <line x1="155.6" y1="182.2" x2="158.3" y2="179.5" class="il-line"/>
+  <circle cx="194" cy="188.8" r="6.2" class="il-lamp"/>
+  <line x1="203.4" y1="188.8" x2="207.1" y2="188.8" class="il-line"/>
+  <line x1="200.6" y1="195.4" x2="203.3" y2="198.1" class="il-line"/>
+  <line x1="194" y1="198.2" x2="194" y2="201.9" class="il-line"/>
+  <line x1="187.4" y1="195.4" x2="184.7" y2="198.1" class="il-line"/>
+  <line x1="184.6" y1="188.8" x2="180.9" y2="188.8" class="il-line"/>
+  <line x1="187.4" y1="182.2" x2="184.7" y2="179.5" class="il-line"/>
+  <line x1="194" y1="179.4" x2="194" y2="175.7" class="il-line"/>
+  <line x1="200.6" y1="182.2" x2="203.3" y2="179.5" class="il-line"/>
+  <path d="M364,190.9 L353.4,219 L374.6,219 Z" class="il-tree"/>
+  <path d="M364,206.5 L348.5,235.8 L379.5,235.8 Z" class="il-tree"/>
+  <path d="M364,222.1 L344.7,253.3 L383.3,253.3 Z" class="il-tree"/>
+  <rect x="360.3" y="253.3" width="7.5" height="6.2" class="il-trunk"/>
+  <path d="M364,186.5 l1.9,3.7 l-3.7,0 Z" class="il-star"/>
+  <path d="M574,180 L612,180" class="il-arrow" marker-end="url(#i3-a)"/>
+  <rect x="620" y="14" width="486" height="330" rx="16" class="il-panel"/>
+  <text x="863" y="322" class="il" style="text-anchor:middle"><tspan class="il-num">2</tspan>  Rotate one to match the other</text>
+  <circle cx="863" cy="160" r="92" class="il-globe"/>
+  <ellipse cx="863" cy="160" rx="92" ry="28" class="il-globe-line"/>
+  <ellipse cx="863" cy="160" rx="30" ry="92" class="il-globe-line"/>
+  <path d="M760,98 A118,118 0 0 1 966,98" class="il-arrow" marker-end="url(#i3-a)"/>
+</svg>
+<figcaption><strong>Figure 4.</strong> Alignment. Two unwarped panoramas show the same room, shifted by the camera's move around the ball. One 3D rotation per photo, estimated from matched features with RANSAC, brings them into register.</figcaption>
 </figure>
 
 <h3>3.5&nbsp;&nbsp;Stitching</h3>
 <ul>
   <li><strong>Removing the photographer.</strong> Each photo's weight is multiplied by 1 − 0.97·exp(−(<var>θ</var>/22°)<sup>4</sup>), which almost zeroes the direction that looks back at its own camera, so another photo, taken from a different side, fills that region instead.</li>
-  <li><strong>Gain compensation.</strong> Even with locked exposure, ornaments are tinted and lit differently on each side. We solve for one RGB gain per photo by least squares on the mean log-colour in every overlap, with the average gain anchored to 1.</li>
-  <li><strong>Blending.</strong> A 7-level Laplacian-pyramid (multiband) blend with winner-take-all masks by weight, wrapped horizontally so the 0°/360° seam is seamless. A feathered (weighted-average) blend is kept for comparison.</li>
+  <li><strong>Gain compensation.</strong> Even with locked exposure, ornaments are tinted and lit differently on each side. We solve for one RGB gain per photo by least squares on the mean log-color in every overlap, with the average gain anchored to 1.</li>
+  <li><strong>Blending.</strong> We use a 7-level Laplacian-pyramid (multiband) blend with winner-take-all masks chosen by weight, wrapped horizontally so there is no visible seam at 0°/360°. A feathered (weighted-average) blend is kept for comparison.</li>
 </ul>
+<figure class="wide diagram">
+<svg viewBox="0 0 1120 358" role="img" aria-labelledby="i4-t i4-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="i4-t">Stitching</title>
+  <desc id="i4-d">Two panoramas each contain blind edges and the photographer. Blending them fills the gaps and removes the photographer.</desc>
+  <defs><marker id="i4-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
+  <rect x="14" y="14" width="560" height="330" rx="16" class="il-panel"/>
+  <text x="294" y="322" class="il" style="text-anchor:middle"><tspan class="il-num">1</tspan>  Each view has gaps and the photographer</text>
+  <rect x="44" y="48" width="500" height="104" rx="8" class="il-strip"/>
+  <rect x="135.3" y="70.9" width="37.4" height="41.6" rx="2" class="il-window"/>
+  <line x1="154" y1="70.9" x2="154" y2="112.5" class="il-line"/>
+  <line x1="135.3" y1="91.7" x2="172.7" y2="91.7" class="il-line"/>
+  <circle cx="209" cy="68.8" r="6.2" class="il-lamp"/>
+  <line x1="218.4" y1="68.8" x2="222.1" y2="68.8" class="il-line"/>
+  <line x1="215.6" y1="75.4" x2="218.3" y2="78.1" class="il-line"/>
+  <line x1="209" y1="78.2" x2="209" y2="81.9" class="il-line"/>
+  <line x1="202.4" y1="75.4" x2="199.7" y2="78.1" class="il-line"/>
+  <line x1="199.6" y1="68.8" x2="195.9" y2="68.8" class="il-line"/>
+  <line x1="202.4" y1="62.2" x2="199.7" y2="59.5" class="il-line"/>
+  <line x1="209" y1="59.4" x2="209" y2="55.7" class="il-line"/>
+  <line x1="215.6" y1="62.2" x2="218.3" y2="59.5" class="il-line"/>
+  <circle cx="254" cy="68.8" r="6.2" class="il-lamp"/>
+  <line x1="263.4" y1="68.8" x2="267.1" y2="68.8" class="il-line"/>
+  <line x1="260.6" y1="75.4" x2="263.3" y2="78.1" class="il-line"/>
+  <line x1="254" y1="78.2" x2="254" y2="81.9" class="il-line"/>
+  <line x1="247.4" y1="75.4" x2="244.7" y2="78.1" class="il-line"/>
+  <line x1="244.6" y1="68.8" x2="240.9" y2="68.8" class="il-line"/>
+  <line x1="247.4" y1="62.2" x2="244.7" y2="59.5" class="il-line"/>
+  <line x1="254" y1="59.4" x2="254" y2="55.7" class="il-line"/>
+  <line x1="260.6" y1="62.2" x2="263.3" y2="59.5" class="il-line"/>
+  <path d="M424,70.9 L413.4,99 L434.6,99 Z" class="il-tree"/>
+  <path d="M424,86.5 L408.5,115.8 L439.5,115.8 Z" class="il-tree"/>
+  <path d="M424,102.1 L404.7,133.3 L443.3,133.3 Z" class="il-tree"/>
+  <rect x="420.3" y="133.3" width="7.5" height="6.2" class="il-trunk"/>
+  <path d="M424,66.5 l1.9,3.7 l-3.7,0 Z" class="il-star"/>
+  <rect x="44" y="48" width="50" height="104" rx="8" class="il-blind"/>
+  <rect x="494" y="48" width="50" height="104" rx="8" class="il-blind"/>
+  <circle cx="294" cy="87.6" r="8.4" class="il-person-h"/>
+  <path d="M294,96 L294,119.2 M294,119.2 L283.7,143.7 M294,119.2 L304.3,143.7 M281.1,103.7 L294,98.5 L306.9,103.7" class="il-line"/>
+  <rect x="44" y="168" width="500" height="104" rx="8" class="il-strip"/>
+  <rect x="75.3" y="190.9" width="37.4" height="41.6" rx="2" class="il-window"/>
+  <line x1="94" y1="190.9" x2="94" y2="232.5" class="il-line"/>
+  <line x1="75.3" y1="211.7" x2="112.7" y2="211.7" class="il-line"/>
+  <circle cx="149" cy="188.8" r="6.2" class="il-lamp"/>
+  <line x1="158.4" y1="188.8" x2="162.1" y2="188.8" class="il-line"/>
+  <line x1="155.6" y1="195.4" x2="158.3" y2="198.1" class="il-line"/>
+  <line x1="149" y1="198.2" x2="149" y2="201.9" class="il-line"/>
+  <line x1="142.4" y1="195.4" x2="139.7" y2="198.1" class="il-line"/>
+  <line x1="139.6" y1="188.8" x2="135.9" y2="188.8" class="il-line"/>
+  <line x1="142.4" y1="182.2" x2="139.7" y2="179.5" class="il-line"/>
+  <line x1="149" y1="179.4" x2="149" y2="175.7" class="il-line"/>
+  <line x1="155.6" y1="182.2" x2="158.3" y2="179.5" class="il-line"/>
+  <circle cx="194" cy="188.8" r="6.2" class="il-lamp"/>
+  <line x1="203.4" y1="188.8" x2="207.1" y2="188.8" class="il-line"/>
+  <line x1="200.6" y1="195.4" x2="203.3" y2="198.1" class="il-line"/>
+  <line x1="194" y1="198.2" x2="194" y2="201.9" class="il-line"/>
+  <line x1="187.4" y1="195.4" x2="184.7" y2="198.1" class="il-line"/>
+  <line x1="184.6" y1="188.8" x2="180.9" y2="188.8" class="il-line"/>
+  <line x1="187.4" y1="182.2" x2="184.7" y2="179.5" class="il-line"/>
+  <line x1="194" y1="179.4" x2="194" y2="175.7" class="il-line"/>
+  <line x1="200.6" y1="182.2" x2="203.3" y2="179.5" class="il-line"/>
+  <path d="M364,190.9 L353.4,219 L374.6,219 Z" class="il-tree"/>
+  <path d="M364,206.5 L348.5,235.8 L379.5,235.8 Z" class="il-tree"/>
+  <path d="M364,222.1 L344.7,253.3 L383.3,253.3 Z" class="il-tree"/>
+  <rect x="360.3" y="253.3" width="7.5" height="6.2" class="il-trunk"/>
+  <path d="M364,186.5 l1.9,3.7 l-3.7,0 Z" class="il-star"/>
+  <rect x="44" y="168" width="50" height="104" rx="8" class="il-blind"/>
+  <rect x="494" y="168" width="50" height="104" rx="8" class="il-blind"/>
+  <circle cx="294" cy="207.6" r="8.4" class="il-person-h"/>
+  <path d="M294,216 L294,239.2 M294,239.2 L283.7,263.7 M294,239.2 L304.3,263.7 M281.1,223.7 L294,218.5 L306.9,223.7" class="il-line"/>
+  <path d="M574,180 L612,180" class="il-arrow" marker-end="url(#i4-a)"/>
+  <rect x="620" y="14" width="486" height="330" rx="16" class="il-panel"/>
+  <text x="863" y="322" class="il" style="text-anchor:middle"><tspan class="il-num">2</tspan>  Blend: gaps and photographer gone</text>
+  <rect x="650" y="110" width="426" height="120" rx="8" class="il-strip"/>
+  <rect x="722.1" y="136.4" width="43.2" height="48" rx="2" class="il-window"/>
+  <line x1="743.7" y1="136.4" x2="743.7" y2="184.4" class="il-line"/>
+  <line x1="722.1" y1="160.4" x2="765.3" y2="160.4" class="il-line"/>
+  <circle cx="790.6" cy="134" r="7.2" class="il-lamp"/>
+  <line x1="801.4" y1="134" x2="805.7" y2="134" class="il-line"/>
+  <line x1="798.2" y1="141.6" x2="801.3" y2="144.7" class="il-line"/>
+  <line x1="790.6" y1="144.8" x2="790.6" y2="149.1" class="il-line"/>
+  <line x1="782.9" y1="141.6" x2="779.9" y2="144.7" class="il-line"/>
+  <line x1="779.8" y1="134" x2="775.5" y2="134" class="il-line"/>
+  <line x1="782.9" y1="126.4" x2="779.9" y2="123.3" class="il-line"/>
+  <line x1="790.6" y1="123.2" x2="790.6" y2="118.9" class="il-line"/>
+  <line x1="798.2" y1="126.4" x2="801.3" y2="123.3" class="il-line"/>
+  <circle cx="828.9" cy="134" r="7.2" class="il-lamp"/>
+  <line x1="839.7" y1="134" x2="844" y2="134" class="il-line"/>
+  <line x1="836.6" y1="141.6" x2="839.6" y2="144.7" class="il-line"/>
+  <line x1="828.9" y1="144.8" x2="828.9" y2="149.1" class="il-line"/>
+  <line x1="821.3" y1="141.6" x2="818.2" y2="144.7" class="il-line"/>
+  <line x1="818.1" y1="134" x2="813.8" y2="134" class="il-line"/>
+  <line x1="821.3" y1="126.4" x2="818.2" y2="123.3" class="il-line"/>
+  <line x1="828.9" y1="123.2" x2="828.9" y2="118.9" class="il-line"/>
+  <line x1="836.6" y1="126.4" x2="839.6" y2="123.3" class="il-line"/>
+  <path d="M973.8,136.4 L961.5,168.8 L986,168.8 Z" class="il-tree"/>
+  <path d="M973.8,154.4 L955.9,188.2 L991.6,188.2 Z" class="il-tree"/>
+  <path d="M973.8,172.4 L951.4,208.4 L996.1,208.4 Z" class="il-tree"/>
+  <rect x="969.4" y="208.4" width="8.6" height="7.2" class="il-trunk"/>
+  <path d="M973.8,131.4 l2.2,4.3 l-4.3,0 Z" class="il-star"/>
+</svg>
+<figcaption><strong>Figure 5.</strong> Stitching. Each panorama has blind edges and the photographer at its center. Down-weighting each photo near its own camera direction and blending with a multiband pyramid fills the gaps and removes the photographer.</figcaption>
+</figure>
 
 <h3>3.6&nbsp;&nbsp;Sharpening</h3>
-<p>The unwarped panorama is soft: a 3072-pixel-wide panorama is reconstructed from a ball that was only a few hundred pixels across. We sharpen each single-view panorama before the final stitch (re-using the rotations found in 3.4), with a pipeline built in <a href="https://github.com/alone10124/cs180_final_project/blob/the_working_final/sharpen_ball.ipynb"><code>sharpen_ball.ipynb</code></a>:</p>
+<p>The unwarped panorama is soft: a 3072-pixel-wide panorama is reconstructed from a ball that was only a few hundred pixels across. We sharpen each single-view panorama before the final stitch (re-using the rotations found in 3.4), with the pipeline in <a href="https://github.com/alone10124/cs180_final_project/blob/the_working_final/sharpen.py"><code>sharpen.py</code></a>:</p>
 <p>
-We first correct the ornament’s color tint and identify regions with reliable visual structure. We then apply a diffusion-based restoration model to overlapping perspective views of each panorama to sharpen blurred details, and blend the enhanced views back together. Finally, we selectively combine the sharpened result with the original panorama, allowing stronger enhancement where clear edges support it and limiting changes in noisy or unobserved regions.
+We first correct the ornament’s color tint and identify regions with reliable visual structure. We then apply a diffusion-based restoration model to overlapping perspective views of each panorama to sharpen blurred details, and blend the enhanced views back together. Finally, we selectively combine the sharpened result with the original panorama, allowing stronger enhancement where clear edges support it and limiting changes in noisy or unobserved regions. Figure&nbsp;10 shows a before-and-after crop.
 </p>
-<figure>
-  <img src="assets/img/sharpen_crop_compare.jpg" alt="Crop of the window before (left) and after (right) sharpening: blinds, window frame and plants become crisp">
-  <figcaption><strong>Figure 5.</strong> The window region of one single-view panorama before (left) and after (right) colour correction and gated sharpening.</figcaption>
+<figure class="wide diagram">
+<svg viewBox="0 0 1120 328" role="img" aria-labelledby="i5-t i5-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="i5-t">Evidence-gated sharpening</title>
+  <desc id="i5-d">The gold tint is removed, small views of the panorama are sharpened, and the sharpening is kept on real edges but not on noise.</desc>
+  <defs><marker id="i5-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
+  <rect x="14" y="14" width="350" height="300" rx="16" class="il-panel"/>
+  <text x="189" y="292" class="il" style="text-anchor:middle"><tspan class="il-num">1</tspan>  Remove the gold tint</text>
+  <rect x="54" y="62" width="120" height="120" rx="10" class="il-strip-tint"/>
+  <rect x="84" y="86" width="60" height="70" rx="2" class="il-window"/>
+  <line x1="114" y1="86" x2="114" y2="156" class="il-line"/>
+  <line x1="84" y1="121" x2="144" y2="121" class="il-line"/>
+  <path d="M180,122 L198,122" class="il-arrow" marker-end="url(#i5-a)"/>
+  <rect x="204" y="62" width="120" height="120" rx="10" class="il-strip"/>
+  <rect x="234" y="86" width="60" height="70" rx="2" class="il-window"/>
+  <line x1="264" y1="86" x2="264" y2="156" class="il-line"/>
+  <line x1="234" y1="121" x2="294" y2="121" class="il-line"/>
+  <rect x="385" y="14" width="350" height="300" rx="16" class="il-panel"/>
+  <text x="560" y="292" class="il" style="text-anchor:middle"><tspan class="il-num">2</tspan>  Sharpen small views</text>
+  <circle cx="560" cy="140" r="80" class="il-globe"/>
+  <ellipse cx="560" cy="140" rx="80" ry="24" class="il-globe-line"/>
+  <rect x="501" y="94" width="28" height="28" rx="4" class="il-tile"/>
+  <rect x="546" y="84" width="28" height="28" rx="4" class="il-tile"/>
+  <rect x="591" y="94" width="28" height="28" rx="4" class="il-tile"/>
+  <rect x="506" y="146" width="28" height="28" rx="4" class="il-tile"/>
+  <rect x="546" y="156" width="28" height="28" rx="4" class="il-tile"/>
+  <rect x="586" y="146" width="28" height="28" rx="4" class="il-tile"/>
+  <path d="M650,70 l5,12 l12,5 l-12,5 l-5,12 l-5,-12 l-12,-5 l12,-5 Z" class="il-spark"/>
+  <rect x="756" y="14" width="350" height="300" rx="16" class="il-panel"/>
+  <text x="931" y="292" class="il" style="text-anchor:middle"><tspan class="il-num">3</tspan>  Keep only real edges</text>
+  <rect x="790" y="62" width="130" height="130" rx="10" class="il-strip"/>
+  <rect x="822" y="90" width="66" height="76" rx="2" class="il-window"/>
+  <line x1="855" y1="90" x2="855" y2="166" class="il-line"/>
+  <line x1="822" y1="128" x2="888" y2="128" class="il-line"/>
+  <text x="855" y="216" class="il-sm" style="text-anchor:middle">edges: sharpened</text>
+  <rect x="944" y="62" width="130" height="130" rx="10" class="il-strip"/>
+  <circle cx="984.7" cy="106.4" r="2" class="il-noise"/>
+  <circle cx="1041.1" cy="85.4" r="2" class="il-noise"/>
+  <circle cx="1019.2" cy="150.3" r="2" class="il-noise"/>
+  <circle cx="977.2" cy="81.6" r="2" class="il-noise"/>
+  <circle cx="986" cy="143.1" r="2" class="il-noise"/>
+  <circle cx="1015.4" cy="91.3" r="2" class="il-noise"/>
+  <circle cx="1002.1" cy="144.3" r="2" class="il-noise"/>
+  <circle cx="1001.1" cy="140.6" r="2" class="il-noise"/>
+  <circle cx="1056.7" cy="145.7" r="2" class="il-noise"/>
+  <circle cx="997.9" cy="95.1" r="2" class="il-noise"/>
+  <circle cx="993.3" cy="128.1" r="2" class="il-noise"/>
+  <circle cx="1048.9" cy="155.1" r="2" class="il-noise"/>
+  <circle cx="990.5" cy="170.3" r="2" class="il-noise"/>
+  <circle cx="1006" cy="146.8" r="2" class="il-noise"/>
+  <circle cx="968.9" cy="86.7" r="2" class="il-noise"/>
+  <circle cx="978.6" cy="166.2" r="2" class="il-noise"/>
+  <circle cx="1027.3" cy="162.6" r="2" class="il-noise"/>
+  <circle cx="1023.7" cy="117.5" r="2" class="il-noise"/>
+  <circle cx="1010.7" cy="136.5" r="2" class="il-noise"/>
+  <circle cx="1045.9" cy="120.7" r="2" class="il-noise"/>
+  <circle cx="1049" cy="138.6" r="2" class="il-noise"/>
+  <circle cx="1042.6" cy="126.8" r="2" class="il-noise"/>
+  <circle cx="1028.6" cy="110.6" r="2" class="il-noise"/>
+  <circle cx="1011.3" cy="98.1" r="2" class="il-noise"/>
+  <circle cx="968.3" cy="79.9" r="2" class="il-noise"/>
+  <circle cx="1029.6" cy="122.6" r="2" class="il-noise"/>
+  <circle cx="1049.6" cy="161.2" r="2" class="il-noise"/>
+  <circle cx="997.3" cy="175.3" r="2" class="il-noise"/>
+  <circle cx="1018.4" cy="154.1" r="2" class="il-noise"/>
+  <circle cx="999.5" cy="96" r="2" class="il-noise"/>
+  <text x="1009" y="216" class="il-sm" style="text-anchor:middle">noise: left alone</text>
+  <path d="M364,150 L383,150" class="il-arrow" marker-end="url(#i5-a)"/>
+  <path d="M735,150 L754,150" class="il-arrow" marker-end="url(#i5-a)"/>
+</svg>
+<figcaption><strong>Figure 6.</strong> Evidence-gated sharpening. The ornament's tint is removed, 16 overlapping perspective views are restored with HYPIR, and the restored detail is kept in proportion to an evidence map, so real edges are sharpened while noise and unobserved regions stay unchanged.</figcaption>
 </figure>
 <p class="small">Things we tried and dropped: DRUNet and other denoisers (the noise level, about 1/255, was not the problem), controlled SDEdit (blurred the door), PiSA-SR (invented texture), and semantic prompting (the segmenter found nothing on the blurry map, so every prompt was empty).</p>
 
 <h3 id="pano2room">3.7&nbsp;&nbsp;From one panorama to a 3D room: Pano2Room</h3>
-<p>A panorama shows everything from a single point but nothing behind objects. Pano2Room [<a href="#r-p2r">1</a>] fills that gap with learned priors:</p>
+<p>A panorama shows everything from a single point but nothing behind objects. Pano2Room [<a href="#r-p2r">1</a>] fills that gap with learned priors.</p>
 
-<p>We ran the official implementation (pinned commit) in Colab on an A100 with a reproducible setup notebook, <a href="https://github.com/alone10124/cs180_final_project/blob/the_working_final/Pano2Room_Your_Panorama.ipynb"><code>Pano2Room_Your_Panorama.ipynb</code></a>, which builds a CUDA 11.8 environment, caches it on Drive, resizes the input to 2048×1024 and writes the <code>3DGS.ply</code>, render and depth videos per run. The optional SDFT fine-tuning of the inpainter was skipped. Pano2Room does not recover metric scale and its unobserved surfaces are estimates, not measurements.</p>
-<figure class="pair">
-  <img src="assets/img/p2r_inpainted_view.jpg" alt="Pano2Room inpainted panorama rendered from a new viewpoint in the Christmas room">
-  <img src="assets/img/p2r_depth_view.jpg" alt="Matching depth panorama, colour-coded from near (orange) to far (blue)">
-  <figcaption><strong>Figure 6.</strong> One step of Pano2Room's inpainting loop on the first floor of Blackwell Hall: the panorama from a new viewpoint with holes filled (left) and its depth (right; orange is near, blue is far, through the doorway).</figcaption>
+<p>We ran the official implementation (pinned commit) in Colab on an A100 with a reproducible setup script, <a href="https://github.com/alone10124/cs180_final_project/blob/the_working_final/pano2room.py"><code>pano2room.py</code></a>, which builds a CUDA 11.8 environment, caches it on Drive, resizes the input to 2048×1024 and writes the <code>3DGS.ply</code>, render and depth videos per run. The optional SDFT fine-tuning of the inpainter was skipped. Pano2Room does not recover metric scale, and its unobserved surfaces are estimates, not measurements. Figure&nbsp;13 shows one step of this loop on our room.</p>
+<figure class="wide diagram">
+<svg viewBox="0 0 1120 328" role="img" aria-labelledby="i6-t i6-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="i6-t">How Pano2Room builds a 3D room</title>
+  <desc id="i6-d">The camera steps inside the panorama, the regions hidden behind objects are painted in, and the result is a 3D room made of small Gaussian blobs.</desc>
+  <defs><marker id="i6-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
+  <rect x="14" y="14" width="350" height="300" rx="16" class="il-panel"/>
+  <text x="189" y="292" class="il" style="text-anchor:middle"><tspan class="il-num">1</tspan>  Step inside the panorama</text>
+  <circle cx="189" cy="146" r="100" class="il-globe"/>
+  <ellipse cx="189" cy="146" rx="100" ry="30" class="il-globe-line"/>
+  <circle cx="189" cy="160" r="6" class="il-dark"/>
+  <circle cx="150" cy="140" r="6" class="il-dot"/>
+  <path d="M184,157 L157,143" class="il-arrow" marker-end="url(#i6-a)"/>
+  <rect x="385" y="14" width="350" height="300" rx="16" class="il-panel"/>
+  <text x="560" y="292" class="il" style="text-anchor:middle"><tspan class="il-num">2</tspan>  Fill in what was hidden</text>
+  <rect x="440" y="170" width="90" height="60" rx="8" class="il-sofa"/>
+  <path d="M530,170 L640,90 L660,230 L530,230 Z" class="il-hole"/>
+  <path d="M610,90 l46,-30 l12,14 l-46,30 Z" class="il-brush"/>
+  <path d="M610,90 l-8,14 l14,0 Z" class="il-brush-tip"/>
+  <rect x="756" y="14" width="350" height="300" rx="16" class="il-panel"/>
+  <text x="931" y="292" class="il" style="text-anchor:middle"><tspan class="il-num">3</tspan>  A 3D room</text>
+  <path d="M806,80 L1056,80 L1056,240 L806,240 Z M846,110 L1016,110 L1016,210 L846,210 Z M806,80 L846,110 M1056,80 L1016,110 M806,240 L846,210 M1056,240 L1016,210" class="il-room"/>
+  <path d="M931,126 L917.4,162 L944.6,162 Z" class="il-tree"/>
+  <path d="M931,146 L911.2,183.6 L950.8,183.6 Z" class="il-tree"/>
+  <path d="M931,166 L906.2,206 L955.8,206 Z" class="il-tree"/>
+  <rect x="926.2" y="206" width="9.6" height="8" class="il-trunk"/>
+  <path d="M931,120.4 l2.4,4.8 l-4.8,0 Z" class="il-star"/>
+  <circle cx="1003.6" cy="207.2" r="2.5" class="il-gauss"/>
+  <circle cx="880" cy="94.1" r="2.3" class="il-gauss"/>
+  <circle cx="909.2" cy="92.8" r="1.6" class="il-gauss"/>
+  <circle cx="1049.8" cy="183.9" r="2" class="il-gauss"/>
+  <circle cx="915.5" cy="232.1" r="3.3" class="il-gauss"/>
+  <circle cx="1012.9" cy="144.9" r="2.5" class="il-gauss"/>
+  <circle cx="973.1" cy="95.1" r="2.6" class="il-gauss"/>
+  <circle cx="876.6" cy="217.9" r="1.6" class="il-gauss"/>
+  <circle cx="973.6" cy="216.5" r="2" class="il-gauss"/>
+  <circle cx="1025.1" cy="216.8" r="1.5" class="il-gauss"/>
+  <circle cx="980.4" cy="86.2" r="2.5" class="il-gauss"/>
+  <circle cx="915.9" cy="116.5" r="2.1" class="il-gauss"/>
+  <circle cx="1003.9" cy="133.5" r="1.8" class="il-gauss"/>
+  <circle cx="978.2" cy="153.3" r="3.1" class="il-gauss"/>
+  <circle cx="868.1" cy="134" r="3.1" class="il-gauss"/>
+  <circle cx="932.7" cy="162" r="2" class="il-gauss"/>
+  <circle cx="815.5" cy="226" r="1.7" class="il-gauss"/>
+  <circle cx="1013.1" cy="141.2" r="3.4" class="il-gauss"/>
+  <circle cx="907.1" cy="226.5" r="2.6" class="il-gauss"/>
+  <circle cx="869.2" cy="197.2" r="2.8" class="il-gauss"/>
+  <circle cx="974.8" cy="155.6" r="1.9" class="il-gauss"/>
+  <circle cx="964.5" cy="102.1" r="2.9" class="il-gauss"/>
+  <circle cx="963.2" cy="142.5" r="3.1" class="il-gauss"/>
+  <circle cx="858.2" cy="144.6" r="3.1" class="il-gauss"/>
+  <circle cx="902.6" cy="193" r="2.7" class="il-gauss"/>
+  <circle cx="1036" cy="234.8" r="2.9" class="il-gauss"/>
+  <circle cx="1004.5" cy="108.9" r="2.9" class="il-gauss"/>
+  <circle cx="1013.7" cy="146.2" r="2.6" class="il-gauss"/>
+  <circle cx="926.1" cy="229.8" r="2.1" class="il-gauss"/>
+  <circle cx="907.7" cy="86.1" r="2.3" class="il-gauss"/>
+  <circle cx="962.3" cy="226.2" r="3.3" class="il-gauss"/>
+  <circle cx="889.9" cy="234.3" r="1.9" class="il-gauss"/>
+  <circle cx="1007.9" cy="109.6" r="2.3" class="il-gauss"/>
+  <circle cx="829.5" cy="214.7" r="3.2" class="il-gauss"/>
+  <circle cx="845.3" cy="165.1" r="2" class="il-gauss"/>
+  <circle cx="929" cy="169" r="1.7" class="il-gauss"/>
+  <circle cx="1017.7" cy="127.8" r="2.4" class="il-gauss"/>
+  <circle cx="825.6" cy="86.4" r="1.9" class="il-gauss"/>
+  <circle cx="893.3" cy="225.2" r="3.3" class="il-gauss"/>
+  <circle cx="926.4" cy="154.2" r="2.8" class="il-gauss"/>
+  <path d="M364,150 L383,150" class="il-arrow" marker-end="url(#i6-a)"/>
+  <path d="M735,150 L754,150" class="il-arrow" marker-end="url(#i6-a)"/>
+</svg>
+<figcaption><strong>Figure 7.</strong> Pano2Room. Moving away from the panorama center exposes regions hidden behind objects. Pano2Room renders new viewpoints, inpaints the holes, estimates depth, and trains 3D Gaussians on all views to produce the 3D room.</figcaption>
 </figure>
 </section>
 
@@ -184,70 +598,82 @@ We first correct the ornament’s color tint and identify regions with reliable 
 <section id="results">
 <h2>4&nbsp;&nbsp;Results</h2>
 
-<h3>4.1&nbsp;&nbsp;First Floor of Blackwell Hall</h3>
-<p>Two photos of one large ornament. Drag the view below to look around the recovered room.</p>
+<p>We follow one capture through every stage of the pipeline: two photos of a large ornament on the first floor of Blackwell Hall. Section 4.6 shows other rooms.</p>
+
+<h3>4.1&nbsp;&nbsp;Input photos</h3>
+<figure class="pair">
+  <img src="assets/img/xmas_source_1.jpg" alt="Source photo 1: a gold ornament on the Christmas tree, reflecting the room behind the camera">
+  <img src="assets/img/xmas_source_2.jpg" alt="Source photo 2: the same ornament photographed from about 41 degrees further around the tree">
+  <figcaption><strong>Figure 8.</strong> The two source photos (RAW, fixed exposure). The second was taken about 41° further around the tree. Aligning their unwarped panoramas gave 753 inlier feature matches and a rotation error of 0.63° RMS.</figcaption>
+</figure>
+
+<h3>4.2&nbsp;&nbsp;Unwarping</h3>
+<figure class="wide">
+  <img src="assets/img/xmas_single_view.jpg" alt="Single-view panorama unwarped from one photo of the ornament. The center shows the photographer, and black regions at left and right are the blind spot behind the ball">
+  <figcaption><strong>Figure 9.</strong> One photo of the ornament, unwarped. The center column looks back at the camera (and the photographer). The black shapes at the left and right edges are directions behind the ball, which it can never reflect toward the camera, plus grazing angles where the weight is zero.</figcaption>
+</figure>
+
+<h3>4.3&nbsp;&nbsp;Sharpening</h3>
+<figure>
+  <img src="assets/img/sharpen_crop_compare.jpg" alt="Crop of the window before (left) and after (right) sharpening: blinds, window frame and plants become crisp">
+  <figcaption><strong>Figure 10.</strong> The window region of one single-view panorama before (left) and after (right) color correction and gated sharpening.</figcaption>
+</figure>
+
+<h3>4.4&nbsp;&nbsp;Stitching</h3>
+<p>Drag the view in Figure 11 to look around the recovered room.</p>
 <figure class="wide viewer-fig">
-  <div class="viewer" id="viewer" data-src="assets/img/xmas_pano_sharpened.jpg" tabindex="0" aria-label="Interactive 360-degree view of the Christmas room panorama. Drag or use arrow keys to look around.">
+  <div class="viewer" id="viewer" data-lenis-prevent data-src="assets/img/xmas_pano_sharpened.jpg" tabindex="0" aria-label="Interactive 360-degree view of the Christmas room panorama. Drag or use arrow keys to look around.">
     <canvas></canvas>
     <p class="viewer-hint">Drag to look around · scroll or +/− to zoom</p>
   </div>
-  <figcaption><strong>Figure 7.</strong> Interactive view of the final sharpened, multiband-stitched panorama. Recognisable: the tree and ornaments, the poinsettia, ceiling lights, the window with blinds and plants outside, the red sofa and the doorway to the hall.</figcaption>
+  <figcaption><strong>Figure 11.</strong> Interactive view of the final sharpened, multiband-stitched panorama. Recognizable: the tree and ornaments, the poinsettia, ceiling lights, the window with blinds and plants outside, the red sofa and the doorway to the hall.</figcaption>
 </figure>
 
 <figure class="wide">
   <img src="assets/img/xmas_pano_feather.jpg" alt="Same panorama blended with simple feathering, showing ghosting">
-  <figcaption><strong>Figure 8.</strong> The same aligned, sharpened views blended by feathering (weighted average) instead of multiband blending: misaligned detail ghosts and the seams are softer.</figcaption>
+  <figcaption><strong>Figure 12.</strong> The same aligned, sharpened views blended by feathering (weighted average) instead of multiband blending: misaligned detail ghosts and the seams are softer.</figcaption>
 </figure>
 
-<h3>4.2&nbsp;&nbsp;The First Floor of Blackwell in 3D</h3>
-<div class="video-row">
-  <figure>
-    <video src="assets/video/christmas_render.mp4" autoplay loop muted playsinline controls aria-label="Fly-through of the 3D Gaussian splat Christmas room"></video>
-    <figcaption>Gaussian-splat render</figcaption>
-  </figure>
-  <figure>
-    <video src="assets/video/christmas_depth.mp4" autoplay loop muted playsinline controls aria-label="Depth video of the same fly-through"></video>
-    <figcaption>Rendered depth</figcaption>
-  </figure>
-</div>
-<p class="figcap"><strong>Figure 9.</strong> Pano2Room fly-through of the room reconstructed from the ornament (512×512 previews from the run; the full <code>3DGS.ply</code> is about 240&nbsp;MB and lives in the team Drive).</p>
+<h3>4.5&nbsp;&nbsp;3D reconstruction</h3>
+<figure class="wide">
+  <img src="assets/img/p2r_inpainted_view.jpg" alt="Pano2Room inpainted panorama rendered from a new viewpoint in the Christmas room">
+  <figcaption><strong>Figure 13.</strong> One step of Pano2Room's inpainting loop on the first floor of Blackwell Hall: the panorama rendered from a new viewpoint, with its holes filled.</figcaption>
+</figure>
+<figure class="narrow">
+  <video src="assets/video/christmas_render.mp4" autoplay loop muted playsinline controls aria-label="Fly-through of the 3D Gaussian splat Christmas room"></video>
+  <figcaption><strong>Figure 14.</strong> Pano2Room fly-through of the room reconstructed from the ornament (512×512 preview from the run, while the full <code>3DGS.ply</code> is about 240&nbsp;MB and is kept on the team Drive).</figcaption>
+</figure>
 
-<h3>4.3&nbsp;&nbsp;Other rooms</h3>
+<h3>4.6&nbsp;&nbsp;Other rooms</h3>
 <figure class="wide">
   <img src="assets/img/xmas_tinyball_pano.jpg" alt="Panorama of the first floor of Blackwell Hall from a small ornament">
-  <figcaption><strong>Figure 10.</strong> Another attempt of the first floor of Blackwell Hall from a much smaller ornament (three photos). Layout and lights survive; fine detail does not, because the ball covered far fewer pixels.</figcaption>
+  <figcaption><strong>Figure 15.</strong> Another attempt at the first floor of Blackwell Hall, from a much smaller ornament (three photos). Layout and lights survive. Fine detail does not, because the ball covered far fewer pixels.</figcaption>
 </figure>
 <figure class="wide">
   <img src="assets/img/office_pano_sharpened.jpg" alt="Panorama of a study lounge recovered from a silver ornament">
-  <figcaption><strong>Figure 11.</strong> A study lounge from Blackwell Hall from a silver ornament (four photos): windows, desks and the photographers are visible. A silver ball needs no tint correction.</figcaption>
+  <figcaption><strong>Figure 16.</strong> A study lounge in Blackwell Hall, recovered from a silver ornament (four photos): windows, desks and the photographers are visible. A silver ball needs no tint correction.</figcaption>
 </figure>
 <figure class="wide">
   <img src="assets/img/apartment_pano.jpg" alt="Warm-toned panorama of an apartment with a window and doors">
-  <figcaption><strong>Figure 12.</strong> Input panorama for a Pano2Room run of an apartment.</figcaption>
+  <figcaption><strong>Figure 17.</strong> Input panorama for a Pano2Room run of an apartment.</figcaption>
 </figure>
-<div class="video-row">
-  <figure>
-    <video src="assets/video/apartment_render.mp4" autoplay loop muted playsinline controls aria-label="Fly-through of the reconstructed apartment"></video>
-    <figcaption>Gaussian-splat render</figcaption>
-  </figure>
-  <figure>
-    <video src="assets/video/apartment_depth.mp4" autoplay loop muted playsinline controls aria-label="Depth video of the apartment fly-through"></video>
-    <figcaption>Rendered depth</figcaption>
-  </figure>
-</div>
+<figure class="narrow">
+  <video src="assets/video/apartment_render.mp4" autoplay loop muted playsinline controls aria-label="Fly-through of the reconstructed apartment"></video>
+  <figcaption>Pano2Room fly-through of the apartment.</figcaption>
+</figure>
 
 </section>
 
 <!-- ============================================================ -->
 <section id="insights">
-<h2>5&nbsp;&nbsp;Analysis &amp; insights</h2>
+<h2>5&nbsp;&nbsp;Discussions</h2>
 
 <h3>5.1&nbsp;&nbsp;Ill-posed problem + bad data → no good-looking result</h3>
-<p>The can (<a href="#appendix">Appendix&nbsp;A</a>) and the ball use the same physics, yet one produces a room and the other a smear. The difference is how well-posed the inverse problem is. A sphere maps the room to the image one-to-one over almost the whole sphere, with known geometry from a single circle fit. A cylinder compresses all elevations into a thin band, mixes the reflection with a printed label, and needs six pose parameters per frame plus the can's own pose before a single pixel can be placed. When that much information is missing or corrupted, post-processing can only choose between blur (honest) and hallucination (Figure B1 in <a href="#appendix-b">Appendix&nbsp;B</a>). We found <strong>no way to increase resolution after the fact</strong>; the gains came from changing the measurement (sphere instead of cylinder, a larger ball, more views).</p>
+<p>The can (<a href="#appendix-a">Appendix&nbsp;A</a>) and the ball use the same physics, yet one produces a room and the other a smear. The difference is how well-posed the inverse problem is. A sphere maps the room to the image one-to-one over almost the whole sphere, with known geometry from a single circle fit. A cylinder compresses all elevations into a thin band, mixes the reflection with a printed label, and needs six pose parameters per frame plus the can's own pose before a single pixel can be placed. When that much information is missing or corrupted, post-processing can only choose between blur (honest) and hallucination (Figure B1 in <a href="#appendix-b">Appendix&nbsp;B</a>). We found <strong>no way to increase resolution after the fact</strong>. The gains came from changing the measurement (sphere instead of cylinder, a larger ball, more views).</p>
 
 <h3>5.2&nbsp;&nbsp;Practical lessons for capture</h3>
 <ul>
-  <li><strong>Bigger ball, closer shot.</strong> Resolution in the panorama is set by how many pixels the ball covers; compare Figures 7 and 10.</li>
+  <li><strong>Bigger ball, closer shot.</strong> Resolution in the panorama is set by how many pixels the ball covers (compare Figures 11 and 15).</li>
 </ul>
 
 <h3>5.3&nbsp;&nbsp;Honest enhancement</h3>
@@ -256,8 +682,8 @@ We first correct the ornament’s color tint and identify regions with reliable 
 
 <!-- ============================================================ -->
 <section id="conclusion">
-<h2>6&nbsp;&nbsp;Conclusion &amp; future work</h2>
-<p>We set out to rebuild a 3D world from reflections. With a Christmas ornament it works end to end: a few casual photos become a 360° panorama by exact mirror geometry and rotation-only stitching, a diffusion prior sharpens it where there is evidence, and Pano2Room turns it into a walkable Gaussian-splat room. With a soda can, the same idea runs into an ill-posed problem: a thin band of view directions, a label in the way and a strong dependence on camera pose. There we found that resolution cannot be added afterwards; a generative model (flow matching for SDEs, SDEdit) only hallucinates, because the measurement does not constrain it. A better-posed inverse problem solved most of what better post-processing could not.</p>
+<h2>6&nbsp;&nbsp;Conclusion</h2>
+<p>We set out to rebuild a 3D world from reflections. With a Christmas ornament it works end to end: a few casual photos become a 360° panorama by exact mirror geometry and rotation-only stitching, a diffusion prior sharpens it where there is evidence, and Pano2Room turns it into a walkable Gaussian-splat room. With a soda can, the same idea runs into an ill-posed problem: a thin band of view directions, a label in the way and a strong dependence on camera pose. There we found that resolution cannot be added afterwards. A generative model (flow matching for SDEs, SDEdit) only hallucinates, because the measurement does not constrain it. A better-posed inverse problem solved most of what better post-processing could not.</p>
 <h3>Future work</h3>
 <ul>
   <li><strong>Several reflective balls at once.</strong> Two or more ornaments at different positions see the room from different points, which gives parallax and therefore real depth, instead of depth guessed by a network.</li>
@@ -286,16 +712,18 @@ We first correct the ornament’s color tint and identify regions with reliable 
   <li>P. J. Burt, E. H. Adelson. <em>A Multiresolution Spline with Application to Image Mosaics.</em> ACM TOG 1983. (Multiband blending.)</li>
   <li>B. Kerbl, G. Kopanas, T. Leimkühler, G. Drettakis. <em>3D Gaussian Splatting for Real-Time Radiance Field Rendering.</em> SIGGRAPH 2023.</li>
   <li>J. L. Schönberger, J.-M. Frahm. <em>Structure-from-Motion Revisited.</em> CVPR 2016. (COLMAP.)</li>
-  <li>M. Minderer et al. <em>Scaling Open-Vocabulary Object Detection</em> (OWLv2), NeurIPS 2023; A. Kirillov et al. <em>Segment Anything</em>, ICCV 2023.</li>
+  <li>M. Minderer et al. <em>Scaling Open-Vocabulary Object Detection</em> (OWLv2), NeurIPS 2023. A. Kirillov et al. <em>Segment Anything</em>, ICCV 2023.</li>
   <li>CS 180 (Berkeley, Fall 2026) lectures and projects, especially image warping and mosaicing (Project 4A/4B: Harris, ANMS, MOPS, RANSAC, blending), image pyramids and blending, and the lectures on computational imaging and light fields.</li>
 </ol>
 </section>
 
 <!-- ============================================================ -->
 <section id="appendix">
-<h2>Appendix A&nbsp;&nbsp;Soda-can pipeline</h2>
+<h2>Appendix</h2>
+<details class="appendix" id="appendix-a">
+<summary><h3>A&nbsp;&nbsp;Soda-can pipeline</h3></summary>
 <p>A soda can is a mirror cylinder of known size, wrapped in a printed label. It was our first target, inspired by <em>Seeing the World in a Bag of Chips</em> [<a href="#r-boc">2</a>], which recovers environments from shiny packaging with an RGB-D sensor. Our version uses only a phone.</p>
-<p>This appendix covers the pipeline and its validation in simulation (A.1–A.6), its results on real photos (A.7–A.8), a comparison with the Christmas ball (A.9) and why it did not work (A.10).</p>
+<p>This appendix covers the pipeline and its validation in simulation (A.1–A.6), its results on real photos (A.7–A.8), a comparison with the Christmas ball (A.9) and why it did not work (A.10). The code is on the <a href="https://github.com/alone10124/cs180_final_project/tree/sodacan-pipeline"><code>sodacan-pipeline</code></a> branch.</p>
 
 <figure class="wide diagram appendix-pipeline">
 <svg viewBox="0 0 1120 250" role="img" aria-labelledby="can-pipe-title can-pipe-desc" xmlns="http://www.w3.org/2000/svg">
@@ -323,63 +751,72 @@ We first correct the ornament’s color tint and identify regions with reliable 
 <h3>A.1&nbsp;&nbsp;Where was the camera?</h3>
 <p>Unlike the sphere, the cylinder's reflection depends on the full camera pose relative to the can, so we must recover it. We used two approaches:</p>
 <ul>
-  <li><strong>ArUco / ChArUco board.</strong> We place a paper filled with ArUco codes under each coke can. Based on the standard ArUco algorithm, we can infer about the position of the camera plane relative to the ArUco paper.</li>
-  <li><strong>Structure from motion (board-free).</strong> COLMAP on all photos (on our sets every photo registered, with a mean reprojection error of about 0.8–1.2&nbsp;px), followed by fitting the can itself (below). The can's printed label gives SfM texture to match. In this project, we find SFM not reliable for coke can setting because of the reflective nature of its surface.</li>
+  <li><strong>ArUco / ChArUco board.</strong> We place a sheet of paper printed with ArUco markers under each can. Standard ArUco pose estimation then gives the camera's position relative to the sheet.</li>
+  <li><strong>Structure from motion (board-free).</strong> COLMAP on all photos (on our sets every photo registered, with a mean reprojection error of about 0.8–1.2&nbsp;px), followed by fitting the can itself (below). The can's printed label gives SfM texture to match. In this project, however, we found SfM unreliable for the can setting because of the can's reflective surface.</li>
 </ul>
 
 <h3>A.2&nbsp;&nbsp;Finding and fitting the cans</h3>
-<p>An open-vocabulary detector (OWLv2) proposes the cans and SAM produces their masks. A cylinder (axis, radius, height) is fitted per can to the silhouettes in all views at once, then refined with edges; badly registered cameras are moved as blocks and missed cans are re-detected.</p>
+<p>An open-vocabulary detector (OWLv2) proposes the cans and SAM produces their masks. A cylinder (axis, radius, height) is fitted per can to the silhouettes in all views at once, then refined with edges. Badly registered cameras are moved as blocks and missed cans are re-detected.</p>
 <figure class="wide">
-  <img src="assets/img/can_points.jpg" alt="Three photos of the can with SfM feature points overlaid; green points cluster on the can's printed label">
-  <figcaption><strong>Figure A2a.</strong> Structure-from-motion points in three of the photos. Green points lie on the can and are used to place it; the rest anchor the cameras to the room.</figcaption>
+  <img src="assets/img/can_points.jpg" alt="Three photos of the can with SfM feature points overlaid. Green points cluster on the can's printed label">
+  <figcaption><strong>Figure A2a.</strong> Structure-from-motion points in three of the photos. Green points lie on the can and are used to place it, and the rest anchor the cameras to the room.</figcaption>
 </figure>
 <figure class="wide">
   <img src="assets/img/can_fit.jpg" alt="Three photos of the can with the fitted cylinder drawn as green and yellow ellipses at its rim and base">
-  <figcaption><strong>Figure A2b.</strong> The fitted cylinder re-projected into the photos (rim and base ellipses, axis in blue). Every reflected pixel is computed from this fit, so an error of a millimetre here moves the reflection by degrees (Section A.10).</figcaption>
+  <figcaption><strong>Figure A2b.</strong> The fitted cylinder re-projected into the photos (rim and base ellipses, axis in blue). Every reflected pixel is computed from this fit, so an error of a millimeter here moves the reflection by degrees (Section A.10).</figcaption>
 </figure>
 
 <h3>A.3&nbsp;&nbsp;The physics of a reflecting can</h3>
 <p>For each pixel on a can we cast the camera ray <b>o</b> + <var>t</var><b>d</b> and intersect it with the cylinder (a quadratic in <var>t</var> in the can's frame, keeping the nearest hit inside the can's height). The surface normal is horizontal, <b>n</b> = (<var>x</var>, <var>y</var>, 0)/<var>ρ</var>. The direction the pixel sees is the mirror reflection</p>
 <p class="eq"><b>r</b> = <b>d</b> − 2 (<b>d</b>·<b>n</b>) <b>n</b>.</p>
-<p>Aluminium is not a perfect mirror and the printed ink adds its own colour, so a pixel's colour is modelled as</p>
+<p>Aluminum is not a perfect mirror and the printed ink adds its own color, so a pixel's color is modeled as</p>
 <p class="eq"><var>I</var>(<b>x</b>) = <var>L</var>(<var>s</var>, <var>h</var>) + <var>F</var>(cos <var>θ</var><sub>i</sub>) · <var>E</var>(<b>r</b>),</p>
-<p>where <var>L</var> is the label colour at surface coordinates (angle <var>s</var>, height <var>h</var>), <var>E</var> is the environment we want, and <var>F</var> is the Fresnel reflectance (Schlick's approximation, <var>F</var> = <var>F</var><sub>0</sub> + (1 − <var>F</var><sub>0</sub>)(1 − cos <var>θ</var><sub>i</sub>)<sup>5</sup>), which makes the can more mirror-like at grazing angles.</p>
+<p>where <var>L</var> is the label color at surface coordinates (angle <var>s</var>, height <var>h</var>), <var>E</var> is the environment we want, and <var>F</var> is the Fresnel reflectance (Schlick's approximation, <var>F</var> = <var>F</var><sub>0</sub> + (1 − <var>F</var><sub>0</sub>)(1 − cos <var>θ</var><sub>i</sub>)<sup>5</sup>), which makes the can more mirror-like at grazing angles.</p>
 
 <h3>A.4&nbsp;&nbsp;Subtracting the label</h3>
-<p>The label is fixed to the can while the reflection slides across it as the camera moves. We warp every frame into the can's surface coordinates (angle × height) and take, per texel, a robust statistic over time as the label estimate. The per-texel <strong>minimum</strong> worked best on simulated printed cans (18.8&nbsp;dB, against 19.0&nbsp;dB with the true label); the median was much worse (9.5&nbsp;dB) because a reflection that only partly crosses a texel survives in the median. Frame minus label is the reflection.</p>
+<p>The label is fixed to the can while the reflection slides across it as the camera moves. We warp every frame into the can's surface coordinates (angle × height) and take, per texel, a robust statistic over time as the label estimate. The per-texel <strong>minimum</strong> worked best on simulated printed cans (18.8&nbsp;dB, against 19.0&nbsp;dB with the true label). The median was much worse (9.5&nbsp;dB) because a reflection that only partly crosses a texel survives in the median. Frame minus label is the reflection.</p>
 <figure class="narrow">
   <img src="assets/img/can_label.jpg" alt="The can's label unwrapped into angle by height: Pepsi logo and nutrition panel, with a dark diagonal smear across the bottom">
-  <figcaption><strong>Figure A3.</strong> The label recovered from the photos, unwrapped into the can's surface coordinates (angle × height). The logo and the nutrition panel come out cleanly; the dark band across the bottom is most likely the reflection of the dark platform under the can, which stays in nearly the same place on the can in every photo, so the temporal minimum keeps it as if it were printed.</figcaption>
+  <figcaption><strong>Figure A3.</strong> The label recovered from the photos, unwrapped into the can's surface coordinates (angle × height). The logo and the nutrition panel come out cleanly. The dark band across the bottom is most likely the reflection of the dark platform under the can, which stays in nearly the same place on the can in every photo, so the temporal minimum keeps it as if it were printed.</figcaption>
 </figure>
 
 <h3>A.5&nbsp;&nbsp;Putting the pixels on the panorama</h3>
-<p>Every reflection sample is splatted into an equirectangular panorama at its direction <b>r</b>, weighted by Fresnel strength, pixel footprint and viewing angle. The unobserved directions are left dark blue.</p>
+<p>Every reflection sample is splatted into an equirectangular panorama at its direction <b>r</b>, weighted by Fresnel strength, pixel footprint and viewing angle. Unobserved directions are left empty.</p>
 <h3>A.6&nbsp;&nbsp;Validation in simulation, and a learned restorer</h3>
-<p>Before touching real photos we checked every convention in simulation. With a perfect mirror can and 60 frames, the reconstructed panorama matches the true room at 31.5&nbsp;dB inside the 56% of the sphere that is covered. One frame covers 13% of the sphere; about 8 frames reach most of what an orbit can give. We also trained U-Net and ViT-style networks on 10,000 simulated (blurry panorama, sharp panorama) pairs; on held-out simulated rooms the best (U-Net with an LPIPS loss) improved PSNR from 17.7&nbsp;dB (classical) to 23.6&nbsp;dB and LPIPS from 0.53 to 0.23.</p>
-<figure class="narrow">
-  <img src="assets/img/fig_roundtrip.jpg" alt="Simulation: measured panorama from a mirror can, its coverage mask, and the true room">
+<p>Before touching real photos we checked every convention in simulation. With a perfect mirror can and 60 frames, the reconstructed panorama matches the true room at 31.5&nbsp;dB inside the 56% of the sphere that is covered. One frame covers 13% of the sphere, and about 8 frames reach most of what an orbit can give. We also trained U-Net and ViT-style networks on 10,000 simulated (blurry panorama, sharp panorama) pairs. On held-out simulated rooms the best (U-Net with an LPIPS loss) improved PSNR from 17.7&nbsp;dB (classical) to 23.6&nbsp;dB and LPIPS from 0.53 to 0.23.</p>
+<figure class="narrow strips">
+  <div class="strip"><span class="strip-label">Measured (mirror can, 60 frames): 31.5 dB inside coverage</span><img src="assets/img/fig_roundtrip_1.png" alt="Simulated round trip: measured (mirror can, 60 frames): 31.5 dB inside coverage"></div>
+  <div class="strip"><span class="strip-label">Coverage: 56% of the sphere</span><img src="assets/img/fig_roundtrip_2.png" alt="Simulated round trip: coverage: 56% of the sphere"></div>
+  <div class="strip"><span class="strip-label">True room</span><img src="assets/img/fig_roundtrip_3.png" alt="Simulated round trip: true room"></div>
   <figcaption><strong>Figure A4.</strong> Simulated round trip with a perfect mirror can: measured panorama (top, 31.5&nbsp;dB inside coverage), coverage (middle, 56% of the sphere) and the true room (bottom).</figcaption>
 </figure>
 
 <h3>A.7&nbsp;&nbsp;The real result</h3>
 <p>On the example set the same pipeline gives a thin band around the horizon, as predicted by <var>r<sub>z</sub></var> = <var>d<sub>z</sub></var>. We took a phone panorama from the can's position as a reference and aligned the can's panorama to it (Figure A5). The layout is right: the brightly lit desks on the left, the dark glass wall in the middle and the white boards on the right all appear at the matching headings. But nothing is legible, and the people in the room are gone.</p>
-<figure class="narrow">
-  <img src="assets/img/can_ref_classroom.jpg" alt="Three strips: the reference phone panorama of the classroom, the reference restricted to where the can saw, and the can's measured panorama">
+<figure class="narrow strips">
+  <div class="strip"><span class="strip-label">Reference (aligned)</span><img src="assets/img/can_ref_classroom_1.png" alt="Classroom: reference (aligned)"></div>
+  <div class="strip"><span class="strip-label">Reference where the cans saw</span><img src="assets/img/can_ref_classroom_2.png" alt="Classroom: reference where the cans saw"></div>
+  <div class="strip"><span class="strip-label">Measured</span><img src="assets/img/can_ref_classroom_3.png" alt="Classroom: measured"></div>
   <figcaption><strong>Figure A5.</strong> Example set (classroom). Top: reference phone panorama, aligned. Middle: the reference restricted to the directions the can saw. Bottom: what the can measured.</figcaption>
 </figure>
-<figure class="narrow">
-  <img src="assets/img/can_coverage.jpg" alt="Coverage map: a single bright band across the middle of an otherwise empty panorama">
-  <figcaption><strong>Figure A5b.</strong> Coverage of the same panorama (brighter is more weight). About 30% of the sphere is observed, between roughly −8° and +29° elevation; everything above and below is unknown.</figcaption>
+<figure class="narrow strips">
+  <img class="framed" src="assets/img/can_coverage.png" alt="Coverage map: a single bright band across the middle of an otherwise empty panorama">
+  <figcaption><strong>Figure A5b.</strong> Coverage of the same panorama (brighter is more weight). About 30% of the sphere is observed, between roughly −8° and +29° elevation, and everything above and below is unknown.</figcaption>
 </figure>
 
 <h3>A.8&nbsp;&nbsp;Our three best sets</h3>
-<p>For each set we took a phone panorama from the can's position as a reference and aligned the can's panorama to it. Figures A6 and A7 show two of them, an outdoor terrace and a computer lab; the third is the classroom example above (Figures A1–A3, A5). In all three the layout is right: bright sky and the pale building wall on the terrace, the yellow wall and dark chairs in the lab, and the windows and white boards in the classroom all land at the matching headings. But nothing is legible, and people and chairs blur into streaks.</p>
-<figure class="narrow">
-  <img src="assets/img/can_ref_terrace.jpg" alt="Three strips: the reference phone panorama of an outdoor terrace, the reference restricted to where the can saw, and the can's measured panorama">
-  <figcaption><strong>Figure A6.</strong> Outdoor terrace (one upright can, 38 photos). Top: reference phone panorama, aligned. Middle: the reference restricted to the directions the can saw. Bottom: what the can measured. The bright sky on the left and the pale wall on the right are in the right places; the chairs and the buildings beyond are not resolved.</figcaption>
+<p>For each set we took a phone panorama from the can's position as a reference and aligned the can's panorama to it. Figures A6 and A7 show two of them, an outdoor terrace and a computer lab. The third is the classroom example above (Figures A1–A3, A5). In all three the layout is right: bright sky and the pale building wall on the terrace, the yellow wall and dark chairs in the lab, and the windows and white boards in the classroom all land at the matching headings. But nothing is legible, and people and chairs blur into streaks.</p>
+<figure class="narrow strips">
+  <div class="strip"><span class="strip-label">Reference (aligned)</span><img src="assets/img/can_ref_terrace_1.png" alt="Outdoor terrace: reference (aligned)"></div>
+  <div class="strip"><span class="strip-label">Reference where the cans saw</span><img src="assets/img/can_ref_terrace_2.png" alt="Outdoor terrace: reference where the cans saw"></div>
+  <div class="strip"><span class="strip-label">Measured</span><img src="assets/img/can_ref_terrace_3.png" alt="Outdoor terrace: measured"></div>
+  <figcaption><strong>Figure A6.</strong> Outdoor terrace (one upright can, 38 photos). Top: reference phone panorama, aligned. Middle: the reference restricted to the directions the can saw. Bottom: what the can measured. The bright sky on the left and the pale wall on the right are in the right places, but the chairs and the buildings beyond are not resolved.</figcaption>
 </figure>
-<figure class="narrow">
-  <img src="assets/img/can_ref_lab.jpg" alt="Four strips: the reference panorama of a computer lab, the reference where the can saw, the gain-matched measurement there, and everything the can measured">
+<figure class="narrow strips">
+  <div class="strip"><span class="strip-label">Ground truth warped into the panorama (its coverage)</span><img src="assets/img/can_ref_lab_1.png" alt="Computer lab: ground truth warped into the panorama (its coverage)"></div>
+  <div class="strip"><span class="strip-label">Ground truth where the cans saw</span><img src="assets/img/can_ref_lab_2.png" alt="Computer lab: ground truth where the cans saw"></div>
+  <div class="strip"><span class="strip-label">Measured there (gain matched)</span><img src="assets/img/can_ref_lab_3.png" alt="Computer lab: measured there (gain matched)"></div>
+  <div class="strip"><span class="strip-label">Measured (all it saw)</span><img src="assets/img/can_ref_lab_4.png" alt="Computer lab: measured (all it saw)"></div>
   <figcaption><strong>Figure A7.</strong> Computer lab (one upright can, 50 photos). From top: the reference warped into our panorama, the reference where the can saw, the can's measurement there (gain matched), and everything the can measured. The yellow wall on the left, the dark chairs and the bright band of ceiling lights line up with the reference, but only as a smear.</figcaption>
 </figure>
 <p>All photos registered in all three sets, with sub-pixel to about one-pixel reprojection error, so pose was not the bottleneck. We scored each set against its reference over the directions both observed. In the lab set the correlation with the reference at the recovered heading is 0.525, against a median of 0.204 at wrong headings, so the can <em>does</em> see the right room in the right place, but the detail is gone (PSNR 11–13&nbsp;dB, SSIM 0.09–0.22).</p>
@@ -395,39 +832,39 @@ We first correct the ornament’s color tint and identify regions with reliable 
 </div>
 <p class="small">* Over the directions both the can and the reference observed, after matching the can's gain to the reference. one_can_7 was scored with an earlier version of our comparison script (21.7% of the sphere compared), so its PSNR and SSIM are not strictly comparable with the other two rows.</p>
 
-<h3>A.9&nbsp;&nbsp;Comparison between Christmas Ball and Coke Can</h3>
+<h3>A.9&nbsp;&nbsp;Comparison between the Christmas Ball and the Soda Can</h3>
 <div class="compare">
   <div class="card ball-card">
     <h4>Ball: stitch <em>after</em> unwarping</h4>
-    <p>One photo of a sphere already maps to nearly the whole sphere of directions. Two single-view panoramas therefore overlap heavily and share recognisable structure (window, lamps, tree), so features can be matched <em>in the panoramas themselves</em>. The only unknown between photos is a rotation; camera position, depth and the background never enter.</p>
+    <p>One photo of a sphere already maps to nearly the whole sphere of directions. Two single-view panoramas therefore overlap heavily and share recognizable structure (window, lamps, tree), so features can be matched <em>in the panoramas themselves</em>. The only unknown between photos is a rotation. Camera position, depth and the background never enter.</p>
   </div>
   <div class="card can-card">
     <h4>Can: register <em>before</em> any panorama exists</h4>
     <p>One frame of a cylinder covers about 13% of the sphere, as a thin, label-contaminated, heavily stretched strip. Two frames rarely share enough reflected detail to match features, so alignment must come from outside the reflection: the camera's pose relative to the can (board or SfM). Each pixel is placed directly on one global panorama.</p>
   </div>
 </div>
-<p>The main takeaway is that coke can is way more challenging than spherical ball. (A) For a sphere, its 3D position can be inferred naturally by exploiting its geometric property. For a coke can, we have to utilize the SFM or ArUco, which introduces additional errors. (B) Sphere generally cover a broader range of views while coke's reflected features are much narrower. (C) A christmas ball is a pure reflective object while coke can's surface contains diffusive brand labels and texts.</p>
+<p>The main takeaway is that a soda can is much harder to work with than a spherical ball. (A) A sphere's 3D position follows directly from its geometry, whereas a can's pose must come from SfM or an ArUco board, which introduces additional error. (B) A sphere reflects a much broader range of directions, while a can's reflections cover only a narrow band. (C) A Christmas ball is purely reflective, whereas a can's surface is covered by a diffuse printed label and text.</p>
 
 <h3>A.10&nbsp;&nbsp;Why the soda can did not work</h3>
 <ul>
-  <li><strong>No depth camera, so pose is hard.</strong> Bag of Chips had RGB-D frames; we had only RGB, so the camera pose had to come from a board or from SfM.</li>
+  <li><strong>No depth camera, so pose is hard.</strong> Bag of Chips had RGB-D frames, but we had only RGB, so the camera pose had to come from a board or from SfM.</li>
   <li><strong>Small pose errors become large panorama errors.</strong> Mirrors double angular errors: an error <var>δ</var> in the surface normal turns the reflected ray by 2<var>δ</var>. For a can of radius about 33&nbsp;mm, mislocating its axis by 1&nbsp;mm tilts the normal by roughly 1/33&nbsp;rad ≈ 1.7°, so the reflection moves by about 3.5°, several panorama pixels and enough to smear every edge when frames are averaged. (Our estimate from the geometry.) The board gives 0.03°, but the silhouette fallback only about 1°.</li>
   <li><strong>Relative pose of several cans is hard.</strong> With a stack of cans every can needs its own axis, and the cans are not perfectly coaxial or upright.</li>
-  <li><strong>The board fights the viewpoint.</strong> To see the room above the horizon in a vertical can (<var>r<sub>z</sub></var> = <var>d<sub>z</sub></var>) you must shoot from low, looking up, but from there the ArUco board lying on the table is seen at a grazing angle and its markers are hard to detect. We built a stand to lift the cans, which helps only partly.</li>
-  <li><strong>The photographer is in every reflection.</strong> The person (and phone) taking the picture is the largest, closest object in the can; it moves with the camera, so it is not removed by the temporal minimum and contaminates the region the can sees best.</li>
-  <li><strong>The label is not fixed under real light.</strong> The printed ink is shiny too, so its brightness changes with view direction; the label model (one colour per texel) leaves red and blue residue (Figure A3).</li>
-  <li><strong>Coverage is tiny.</strong> One frame covers about 13% of the sphere and an orbit at most about 56% (in simulation); our three best real sets cover 30–40%, almost all within ±40° of the horizon.</li>
+  <li><strong>The board fights the viewpoint.</strong> To see the room above the horizon in a vertical can (<var>r<sub>z</sub></var> = <var>d<sub>z</sub></var>), you must shoot from low down, looking up, but from there the ArUco board lying on the table is seen at a grazing angle and its markers are hard to detect. We built a stand to lift the cans, which helps only partly.</li>
+  <li><strong>The photographer is in every reflection.</strong> The person (and phone) taking the picture is the largest, closest object in the can. It moves with the camera, so it is not removed by the temporal minimum and contaminates the region the can sees best.</li>
+  <li><strong>The label is not fixed under real light.</strong> The printed ink is shiny too, so its brightness changes with view direction. The label model (one color per texel) leaves red and blue residue (Figure A3).</li>
+  <li><strong>Coverage is tiny.</strong> One frame covers about 13% of the sphere and an orbit at most about 56% (in simulation). Our three best real sets cover 30–40%, almost all within ±40° of the horizon.</li>
 </ul>
-</section>
+</details>
 
-<!-- ============================================================ -->
-<section id="appendix-b">
-<h2>Appendix B&nbsp;&nbsp;Flow-matching model</h2>
+<details class="appendix" id="appendix-b">
+<summary><h3>B&nbsp;&nbsp;Flow-matching model</h3></summary>
 <p>We explored whether a generative prior could recover fine detail missing from the soda-can reconstruction. We tried render-guided flow matching—a FLUX-based 360° model, DiT360, steered by agreement with the measured reflections—as well as SDEdit variants. The numerical improvement was small, while the generated result introduced plausible details that were not supported by the measurements.</p>
 <figure>
-  <img src="assets/img/flowmatch_compare.jpg" alt="Four panoramas: render optimisation only, render guidance plus flow matching, the Bag of Chips paper's result, and the ground truth">
-  <figcaption><strong>Figure B1.</strong> (A) measurement-only optimisation, (B) the same guided by a flow-matching prior, (C) the Bag of Chips paper's result, and (D) ground truth. Although (B) appears cleaner, it invents a door, a framed landscape picture and a corridor that are not in the room. PSNR rises only from 18.4 to 19.0&nbsp;dB.</figcaption>
+  <img src="assets/img/flowmatch_compare.jpg" alt="Four panoramas: render optimization only, render guidance plus flow matching, the Bag of Chips paper's result, and the ground truth">
+  <figcaption><strong>Figure B1.</strong> (A) measurement-only optimization, (B) the same guided by a flow-matching prior, (C) the Bag of Chips paper's result, and (D) ground truth. Although (B) appears cleaner, it invents a door, a framed landscape picture and a corridor that are not in the room. PSNR rises only from 18.4 to 19.0&nbsp;dB.</figcaption>
 </figure>
+</details>
 </section>
 
 </main>
@@ -437,6 +874,9 @@ We first correct the ornament’s color tint and identify regions with reliable 
   <p>CS 180 Final Project · Neil Chen, Yuxiang Liu, Roy Yao, Maixin Zhang · Source for this page: <a href="https://github.com/alone10124/cs180_final_project/tree/gh-pages"><code>gh-pages</code> branch</a></p>
 </footer>
 
-<script src="assets/viewer.js"></script>
+<script src="assets/lenis.min.js?v=2"></script>
+<script src="assets/project-page-effects.js?v=6"></script>
+<script src="assets/theme.js?v=1"></script>
+<script src="assets/viewer.js?v=2"></script>
 </body>
 </html>
