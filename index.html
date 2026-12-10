@@ -247,9 +247,6 @@ We first correct the ornament’s color tint and identify regions with reliable 
 
 <h3>5.2&nbsp;&nbsp;Practical lessons for capture</h3>
 <ul>
-  <li><strong>Lock the camera settings.</strong> Same ISO, shutter and white balance across shots, otherwise gains and labels drift (we still needed gain compensation because of the ornament's tint).</li>
-  <li><strong>A depth camera would help.</strong> Depth removes most of the pose ambiguity that sank the can pipeline.</li>
-  <li><strong>Plan for the person in the reflection.</strong> Shoot from several sides so each photographer can be masked by another view (our ball self-mask), or use a timer and step away.</li>
   <li><strong>Bigger ball, closer shot.</strong> Resolution in the panorama is set by how many pixels the ball covers; compare Figures 7 and 10.</li>
 </ul>
 
@@ -258,21 +255,8 @@ We first correct the ornament’s color tint and identify regions with reliable 
 </section>
 
 <!-- ============================================================ -->
-<section id="reflections">
-<h2>6&nbsp;&nbsp;Team reflections</h2>
-<p class="small">Each team member's own reflections on the project.</p>
-<!-- TEAM: replace the placeholder text in each block below with your own reflection. -->
-<div class="reflections">
-  <div class="reflection"><h4>Neil Chen</h4><p class="todo">To be added by Neil.</p></div>
-  <div class="reflection"><h4>Yuxiang Liu</h4><p class="todo">To be added by Yuxiang.</p></div>
-  <div class="reflection"><h4>Roy Yao</h4><p class="todo">To be added by Roy.</p></div>
-  <div class="reflection"><h4>Maixin Zhang</h4><p class="todo">To be added by Maixin.</p></div>
-</div>
-</section>
-
-<!-- ============================================================ -->
 <section id="conclusion">
-<h2>7&nbsp;&nbsp;Conclusion &amp; future work</h2>
+<h2>6&nbsp;&nbsp;Conclusion &amp; future work</h2>
 <p>We set out to rebuild a 3D world from reflections. With a Christmas ornament it works end to end: a few casual photos become a 360° panorama by exact mirror geometry and rotation-only stitching, a diffusion prior sharpens it where there is evidence, and Pano2Room turns it into a walkable Gaussian-splat room. With a soda can, the same idea runs into an ill-posed problem: a thin band of view directions, a label in the way and a strong dependence on camera pose. There we found that resolution cannot be added afterwards; a generative model (flow matching for SDEs, SDEdit) only hallucinates, because the measurement does not constrain it. A better-posed inverse problem solved most of what better post-processing could not.</p>
 <h3>Future work</h3>
 <ul>
