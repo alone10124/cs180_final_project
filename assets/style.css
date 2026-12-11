@@ -30,6 +30,11 @@
 :root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
 body {
   margin: 0;
   background: var(--bg);
@@ -141,21 +146,30 @@ figure.pair figcaption { grid-column: 1 / -1; }
 .diagram .il-ball { fill: var(--gold-fill); stroke: var(--gold); stroke-width: 2.5; }
 .diagram .il-shine { fill: light-dark(#ffffff, #f5e6c0); opacity: 0.85; }
 .diagram .il-cap { fill: var(--muted); stroke: var(--ink); stroke-width: 1.5; }
-.diagram .il-tree { fill: var(--out-fill); stroke: var(--out); stroke-width: 2; stroke-linejoin: round; }
+.diagram .il-tree { fill: var(--out-fill); stroke: var(--out); stroke-width: 1.75; stroke-linejoin: round; }
 .diagram .il-trunk { fill: var(--muted); }
 .diagram .il-star { fill: var(--gold); }
-.diagram .il-window { fill: color-mix(in srgb, var(--can-fill) 70%, var(--surface)); stroke: var(--ink); stroke-width: 2; }
-.diagram .il-lamp { fill: var(--gold); stroke: var(--ink); stroke-width: 1.5; }
-.diagram .il-person-h { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.diagram .il-window { fill: light-dark(#eef2f4, #26292b); stroke: var(--ink); stroke-width: 1.5; }
+.diagram .il-lamp { fill: var(--gold); stroke: none; }
+.diagram .il-thin { fill: none; stroke: var(--ink); stroke-width: 1.25; stroke-linecap: round; }
+.diagram .il-frame { fill: none; stroke: var(--rule); stroke-width: 1.25; }
+.diagram .il-floor { fill: color-mix(in srgb, var(--gold) 9%, var(--surface)); stroke: none; }
+.diagram .il-door { fill: color-mix(in srgb, var(--gold) 14%, var(--surface)); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.diagram .il-person { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.diagram .il-cam-s { fill: var(--ink); }
+.diagram .il-hatch { stroke: var(--muted); stroke-width: 1.4; opacity: .5; }
+.diagram .il-blind-edge { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.diagram .il-glow { fill: var(--gold); opacity: .16; stroke: none; }
+.diagram .il-person-h { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
 .diagram .il-cam { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
 .diagram .il-lens { fill: var(--ink); }
-.diagram .il-strip { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.diagram .il-strip { fill: var(--surface); stroke: var(--rule); stroke-width: 1.25; }
 .diagram .il-strip-tint { fill: var(--gold-fill); stroke: var(--gold); stroke-width: 1.5; }
-.diagram .il-blind { fill: light-dark(#4a4844, #0b0b0a); }
+.diagram .il-blind { stroke: none; }
 .diagram .il-trace { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 8 6; }
 .diagram .il-dot { fill: var(--accent); }
 .diagram .il-dark { fill: var(--ink); }
-.diagram .il-ray { fill: none; stroke: var(--blue); stroke-width: 2; stroke-dasharray: 6 5; }
+.diagram .il-ray { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
 .diagram .il-ray-out { fill: none; stroke: var(--accent); stroke-width: 2.5; }
 .diagram .il-globe { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
 .diagram .il-globe-line { fill: none; stroke: var(--muted); stroke-width: 1.5; }
@@ -206,7 +220,6 @@ td { font-variant-numeric: tabular-nums; }
 .refs { font-size: 15px; padding-left: 22px; }
 .refs li { margin-bottom: 8px; }
 .refs li:target { background: var(--ball-fill); }
-footer { border-top: 1px solid var(--rule); margin-top: var(--space-xl); padding: 24px; text-align: center; font-family: var(--sans); font-size: 13px; color: var(--muted); }
 
 @media (max-width: 700px) {
   figure.diagram { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -260,3 +273,46 @@ body { transition: background-color 0.3s, color 0.3s; }
 
 /* theme-specific images */
 :root:not([data-theme="dark"]) .only-dark, :root[data-theme="dark"] .only-light { display: none; }
+
+/* ---------- continue to the appendix page ---------- */
+.next-page { display: grid; gap: 6px; margin: var(--space-xl) 0 var(--space-l); padding: var(--space-l) var(--space-l) var(--space-m); border: 1px solid var(--rule); border-radius: 14px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.next-page:hover { border-color: var(--accent); }
+.next-kicker { font: 600 12px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.next-title { font-family: var(--serif); font-size: 30px; line-height: 1.15; }
+.next-sub { font-family: var(--sans); font-size: 15px; color: var(--muted); }
+.next-hint { margin-top: var(--space-s); font: 500 13px var(--sans); color: var(--accent); }
+.next-page { transform: translateY(calc(var(--pull, 0) * -10px)); border-color: color-mix(in srgb, var(--accent) calc(var(--pull, 0) * 100%), var(--rule)); }
+
+/* moving between the report and the appendix: the old page sinks away, the new one rises in like a reveal */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: page-out .45s cubic-bezier(.4, 0, .9, .4) both; }
+  ::view-transition-new(root) { animation: page-in-fade 1.6s cubic-bezier(.2, 0, .15, 1) .25s both, page-in-rise 1.9s cubic-bezier(.2, 0, .15, 1) .25s both; }
+  html:active-view-transition-type(back)::view-transition-old(root) { animation-name: page-out-back; }
+  html:active-view-transition-type(back)::view-transition-new(root) { animation-name: page-in-fade, page-in-fall; }
+  /* fallback for browsers without cross-document view transitions */
+  body.leaving { animation: page-out .45s cubic-bezier(.4, 0, .9, .4) both; }
+  .going-back body.leaving { animation-name: page-out-back; }
+  html.arriving body { animation: page-in-fade 1.6s cubic-bezier(.2, 0, .15, 1) both, page-in-rise 1.9s cubic-bezier(.2, 0, .15, 1) both; }
+  html.arriving.from-back body { animation-name: page-in-fade, page-in-fall; }
+}
+@keyframes page-out { to { opacity: 0; transform: translateY(-48px); } }
+@keyframes page-out-back { to { opacity: 0; transform: translateY(48px); } }
+@keyframes page-in-fade { from { opacity: 0; } }
+@keyframes page-in-rise { from { transform: translateY(48px); } }
+@keyframes page-in-fall { from { transform: translateY(-48px); } }
+
+/* appendix page */
+.appendix-top { max-width: 1248px; margin: 0 auto; padding: var(--space-m) var(--space-m) 0; font: 500 14px var(--sans); }
+.appendix-title { color: var(--muted); }
+.back { color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--accent); }
+.toc-title .back { font-weight: 600; }
+.toc-sub { margin: 4px 0 6px; padding-left: 14px; font-size: 13px; }
+.toc-sub a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1159px) { .toc-sub { display: none; } }
+.toc { min-width: 0; }
+.appendix-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-s); }
+.prev-page { display: grid; gap: 5px; width: min(320px, 100%); text-decoration: none; transform: translateY(calc(var(--pull, 0) * 6px)); }
+.prev-hint { font: 500 13px var(--sans); color: var(--accent); text-align: right; }
+.appendix-top { padding-right: 72px; }

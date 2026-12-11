@@ -116,6 +116,6 @@
         }
       });
     }, { rootMargin: '-20% 0px -70% 0px' });
-    document.querySelectorAll('main section[id]').forEach(s => io.observe(s));
+    document.querySelectorAll('main section[id], main details[id], main h3[id]').forEach(s => io.observe(s));
   }
 })();
