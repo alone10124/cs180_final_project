@@ -843,9 +843,9 @@
 </figure>
 
 <h3>A.6&nbsp;&nbsp;Putting the pixels on the panorama</h3>
-<p>Every reflection sample is splatted into an equirectangular panorama at its direction <b>r</b>, weighted by Fresnel strength, pixel footprint and viewing angle. Unobserved directions are left empty.</p>
+<p>After subtracting the label, we divide by the Fresnel reflectance <var>F</var> to estimate the room color. We splat each sample into the equirectangular panorama at direction <b>r</b>, weighting it by Fresnel strength, pixel footprint and viewing angle. Unobserved directions are left empty.</p>
 <h4>Suppressing the photographer’s reflection</h4>
-<p>The label subtraction leaves reflections of the photographer and phone in the input to the panorama blend. One possible mitigation is to mask those samples before blending and fill their directions with clean samples from other angles. We used a related down-weighting approach for the <a href="#ball-stitching">Christmas ball in Section 3.5</a>. The can sees a much narrower band, so masking can leave gaps wherever other photos lack a clean view.</p>
+<p>Before blending, we give samples near the direction back to the camera 2% of their usual weight. The region extends farther below the camera to account for the photographer's body. This gives cleaner samples from other views more influence where they overlap.</p>
 
 <h3>A.7&nbsp;&nbsp;The real result</h3>
 <p>On the example set the same pipeline gives a thin band around the horizon, as predicted by <var>r<sub>z</sub></var> = <var>d<sub>z</sub></var>. We took a phone panorama from the can's position as a reference and aligned the can's panorama to it (Figure&nbsp;A7). The layout is right: the brightly lit desks on the left, the dark glass wall in the middle and the white boards on the right all appear at the matching headings. But nothing is legible, and the people in the room are gone.</p>
@@ -907,7 +907,7 @@
   <li><strong>Small pose errors become large panorama errors.</strong> Mirrors double angular errors: an error <var>δ</var> in the surface normal turns the reflected ray by 2<var>δ</var>. For a can of radius about 33&nbsp;mm, mislocating its axis by 1&nbsp;mm tilts the normal by roughly 1/33&nbsp;rad ≈ 1.7°, so the reflection moves by about 3.5°, several panorama pixels and enough to smear every edge when frames are averaged. (Our estimate from the geometry.) The board gives 0.03°, but the silhouette fallback only about 1°.</li>
   <li><strong>Relative pose of several cans is hard.</strong> With a stack of cans every can needs its own axis, and the cans are not perfectly coaxial or upright.</li>
   <li><strong>The board fights the viewpoint.</strong> To see the room above the horizon in a vertical can (<var>r<sub>z</sub></var> = <var>d<sub>z</sub></var>), you must shoot from low down, looking up, but from there the ArUco board lying on the table is seen at a grazing angle and its markers are hard to detect. We built a stand to lift the cans, which helps only partly.</li>
-  <li><strong>The photographer is in every reflection.</strong> The photographer and phone move with the camera and contaminate the directly reflected region. See A.6 for how masking could suppress them.</li>
+  <li><strong>Photographer reflections can remain.</strong> Down-weighting these reflections (A.6) works best when another view provides a clean sample of the same direction.</li>
   <li><strong>The label is not fixed under real light.</strong> The printed ink is shiny too, so its brightness changes with view direction. The label model (one color per texel) leaves red and blue residue (Figure&nbsp;A6).</li>
   <li><strong>Coverage is tiny.</strong> One frame covers about 13% of the sphere and an orbit at most about 56% (in simulation). Our three best real sets cover 30–40%, almost all within ±40° of the horizon.</li>
 </ul>
