@@ -77,6 +77,7 @@
 
     let drag = null;
     root.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
       drag = { x: e.clientX, y: e.clientY, yaw, pitch };
       root.setPointerCapture(e.pointerId); root.classList.add('dragging', 'used');
     });
@@ -90,8 +91,11 @@
     const end = () => { drag = null; root.classList.remove('dragging'); };
     root.addEventListener('pointerup', end);
     root.addEventListener('pointercancel', end);
-    root.addEventListener('wheel', e => { e.preventDefault(); root.classList.add('used'); setFov(fov * 180 / Math.PI + Math.sign(e.deltaY) * 5); }, { passive: false });
+    root.querySelectorAll('[data-zoom]').forEach(button => {
+      button.addEventListener('click', () => setFov(fov * 180 / Math.PI + Number(button.dataset.zoom)));
+    });
     root.addEventListener('keydown', e => {
+      if (e.target !== root) return;
       const step = 0.08, map = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
       if (map[e.key]) { yaw += map[e.key][0]; pitch += map[e.key][1]; clampPitch(); request(); e.preventDefault(); root.classList.add('used'); }
       else if (e.key === '+' || e.key === '=') setFov(fov * 180 / Math.PI - 5);

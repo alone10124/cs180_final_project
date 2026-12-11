@@ -17,6 +17,7 @@
   document.querySelectorAll('.slider input').forEach(input => {
     input.addEventListener('input', () => input.parentElement.style.setProperty('--pos', input.value + '%'))
   })
+
   // Hero animation: one video per theme, step labels timed to playback
   const hero = document.querySelector('.hero-anim video')
   const step = document.querySelector('.hero-step')
@@ -50,20 +51,5 @@
       }
       requestAnimationFrame(tick)
     }
-  }
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-  if (window.Lenis && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    window.projectPageScroll = new Lenis({
-      autoRaf: true,
-      smoothWheel: true,
-      lerp: .1,
-      wheelMultiplier: 1
-    })
-
-    // A glide still in progress would cancel the native smooth scroll to an in-page anchor
-    document.addEventListener('click', event => {
-      if (event.target.closest('a[href^="#"]')) window.projectPageScroll.reset()
-    })
   }
 })()
