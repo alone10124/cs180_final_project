@@ -749,7 +749,7 @@
 <!-- ============================================================ -->
 <section id="ack">
 <h2>Acknowledgements</h2>
-<p>We thank Prof. <a href="https://people.eecs.berkeley.edu/~efros/">Alexei Efros</a>, <a href="https://hgaurav2k.github.io/">Himanshu Gaurav Singh</a> and <a href="https://nithinvc.github.io/#research">Nithin Chalapathi</a> for their feedback during the project. Our work builds on <em>Seeing the World in a Bag of Chips</em> (data and inspiration for the can pipeline) and on the open-source <a href="https://github.com/TrickyGo/Pano2Room">Pano2Room</a> and <a href="https://github.com/XPixelGroup/HYPIR">HYPIR</a> implementations.</p>
+<p>We thank <a href="https://people.eecs.berkeley.edu/~efros/">Prof. Alexei Efros</a>, <a href="https://hgaurav2k.github.io/">Himanshu Gaurav Singh</a> and <a href="https://nithinvc.github.io/#research">Nithin Chalapathi</a> for their feedback during the project. Our work builds on <em>Seeing the World in a Bag of Chips</em> (data and inspiration for the can pipeline) and on the open-source <a href="https://github.com/TrickyGo/Pano2Room">Pano2Room</a> and <a href="https://github.com/XPixelGroup/HYPIR">HYPIR</a> implementations.</p>
 </section>
 
 <section id="refs">
@@ -814,7 +814,7 @@
 </ul>
 <figure class="wide">
   <img src="assets/img/can_photos.jpg" alt="Four photos of one Pepsi can on a raised platform in a room with whiteboards, taken from different sides">
-  <figcaption><strong>Figure A3. Input photos.</strong> One upright Pepsi can on a raised platform in a classroom, photographed from about 30 positions (4 shown). Raising the can lets the camera look slightly up at it (Section A.4).</figcaption>
+  <figcaption><strong>Figure A3. Input photos.</strong> One upright Pepsi can on a raised platform in a classroom in Etcheverry Hall, photographed from about 30 positions (4 shown). Raising the can lets the camera look slightly up at it (Section A.4).</figcaption>
 </figure>
 
 <h3>A.3&nbsp;&nbsp;Finding and fitting the cans</h3>
@@ -861,19 +861,19 @@
 </figure>
 
 <h3>A.8&nbsp;&nbsp;Our three best sets</h3>
-<p>For each set we took a phone panorama from the can's position as a reference and aligned the can's panorama to it. Figures A9 and A10 show two of them, an outdoor terrace and a computer lab. The third is the classroom example above (Figures A3–A8). In all three the layout is right: bright sky and the pale building wall on the terrace, the yellow wall and dark chairs in the lab, and the windows and white boards in the classroom all land at the matching headings. But nothing is legible, and people and chairs blur into streaks.</p>
+<p>For each set we took a phone panorama from the can's position as a reference and aligned the can's panorama to it. Figures A9 and A10 show two of them, an outdoor terrace of Etcheverry Hall and a robotics lab at Cory 105. The third is the classroom example above (Figures A3–A8). In all three the layout is right: bright sky and the pale building wall on the terrace, the yellow wall and dark chairs in the lab, and the windows and white boards in the classroom all land at the matching headings. But nothing is legible, and people and chairs blur into streaks.</p>
 <figure class="narrow strips">
   <div class="strip"><span class="strip-label">Reference (aligned)</span><img src="assets/img/can_ref_terrace_1.png" alt="Outdoor terrace: reference (aligned)"></div>
   <div class="strip"><span class="strip-label">Reference where the cans saw</span><img src="assets/img/can_ref_terrace_2.png" alt="Outdoor terrace: reference where the cans saw"></div>
   <div class="strip"><span class="strip-label">Measured</span><img src="assets/img/can_ref_terrace_3.png" alt="Outdoor terrace: measured"></div>
-  <figcaption><strong>Figure A9. Outdoor terrace.</strong> One can, 38 photos, laid out as in Figure&nbsp;A7. The bright sky and the pale wall land in the right places, but the chairs and the buildings beyond are not resolved.</figcaption>
+  <figcaption><strong>Figure A9. Outdoor terrace of Etcheverry Hall.</strong> One can, 38 photos, laid out as in Figure&nbsp;A7. The bright sky and the pale wall land in the right places, but the chairs and the buildings beyond are not resolved.</figcaption>
 </figure>
 <figure class="narrow strips">
   <div class="strip"><span class="strip-label">Ground truth warped into the panorama (its coverage)</span><img src="assets/img/can_ref_lab_1.png" alt="Computer lab: ground truth warped into the panorama (its coverage)"></div>
   <div class="strip"><span class="strip-label">Ground truth where the cans saw</span><img src="assets/img/can_ref_lab_2.png" alt="Computer lab: ground truth where the cans saw"></div>
   <div class="strip"><span class="strip-label">Measured there (gain matched)</span><img src="assets/img/can_ref_lab_3.png" alt="Computer lab: measured there (gain matched)"></div>
   <div class="strip"><span class="strip-label">Measured (all it saw)</span><img src="assets/img/can_ref_lab_4.png" alt="Computer lab: measured (all it saw)"></div>
-  <figcaption><strong>Figure A10. Computer lab.</strong> One can, 50 photos. From top: the reference, the reference where the can saw, the can's gain-matched measurement there, and everything the can measured. The yellow wall, the dark chairs and the ceiling lights line up, but only as a smear.</figcaption>
+  <figcaption><strong>Figure A10. Robotics lab at Cory 105.</strong> One can, 50 photos. From top: the reference, the reference where the can saw, the can's gain-matched measurement there, and everything the can measured. The yellow wall, the dark chairs and the ceiling lights line up, but only as a smear.</figcaption>
 </figure>
 <p>All photos registered in all three sets, with sub-pixel to about one-pixel reprojection error, so camera registration was not the bottleneck. We scored each set against its reference over the directions both observed. In the lab set the correlation with the reference at the recovered heading is 0.525, against a median of 0.204 at wrong headings, so the can <em>does</em> see the right room in the right place, but the detail is gone (PSNR 11–13&nbsp;dB, SSIM 0.09–0.22).</p>
 <div class="table-wrap">
