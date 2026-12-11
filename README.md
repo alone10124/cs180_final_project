@@ -1,18 +1,13 @@
-# CS 180 Final Project report: Relive the Moment: 3D Room Reconstruction from a Christmas Ball
+# Relive the Moment: 3D Room Reconstruction from a Christmas Ball
 
-This branch (`gh-pages`) is the project website, served by GitHub Pages at
+Project website for our CS 180 final project (UC Berkeley, Fall 2026), served from this branch at
 https://alone10124.github.io/cs180_final_project/
 
-Everyone with write access to this repository can edit the page.
+## Code
 
-## Editing
-
-- The whole report is one file: `index.html`. Edit it on GitHub (pencil icon) or locally, then commit to `gh-pages`. The site updates about a minute after each push.
-- Styles: `assets/style.css`. 360° viewer and contents highlighting: `assets/viewer.js` (no dependencies).
-- Smooth scrolling: `assets/project-page-effects.js` with the vendored `assets/lenis.min.js`. Light/dark toggle: `assets/theme.js`.
-- Figures: `assets/img/` (JPEG, at most 2048 px wide). Videos: `assets/video/` (H.264 MP4).
-- The pipeline diagram is inline SVG in `index.html` (section "Pipeline at a glance").
-- Team reflections: replace the placeholder text in section 7 ("Team reflections").
+- Christmas-ball pipeline (panorama, sharpening, Pano2Room): branch [`the_working_final`](https://github.com/alone10124/cs180_final_project/tree/the_working_final)
+- Soda-can pipeline (Appendix A): branch [`sodacan-pipeline`](https://github.com/alone10124/cs180_final_project/tree/sodacan-pipeline)
+- Flow-matching experiments (Appendix B): branch [`xiang`](https://github.com/alone10124/cs180_final_project/tree/xiang)
 
 ## Preview locally
 
@@ -20,10 +15,4 @@ Everyone with write access to this repository can edit the page.
 python -m http.server 8000
 ```
 
-then open http://localhost:8000. (Opening `index.html` directly from disk works too, but the 360° viewer needs a server.)
-
-## Sources
-
-- Christmas-ball code and outputs: branch `the_working_final`
-- Soda-can pipeline: branch `sodacan-pipeline`
-- Flow-matching / SDEdit experiments: branch `xiang`
+Then open http://localhost:8000.

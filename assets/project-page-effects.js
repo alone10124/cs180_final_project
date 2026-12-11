@@ -14,6 +14,40 @@
     if (link) unfold(link.hash)
   })
 
+  document.querySelectorAll('.slider input').forEach(input => {
+    input.addEventListener('input', () => input.parentElement.style.setProperty('--pos', input.value + '%'))
+  })
+  // Hero animation: one video per theme, step labels timed to playback
+  const hero = document.querySelector('.hero-anim video')
+  const step = document.querySelector('.hero-step')
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const steps = [[0, 2.5, '1 · Two photos of an ornament'], [2.5, 7.5, '2 · Each unwarped into a panorama'],
+    [7.5, 11.5, '3 · Aligned and stitched'], [11.5, 16.5, '4 · Sharpened']]
+  if (hero) {
+    const load = () => {
+      const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+      if (hero.dataset.current === theme) return
+      const t = hero.currentTime || 0
+      hero.dataset.current = theme
+      hero.poster = hero.dataset['poster' + theme[0].toUpperCase() + theme.slice(1)]
+      if (reduced) return
+      hero.src = hero.dataset[theme]
+      hero.addEventListener('loadedmetadata', () => { hero.currentTime = t; hero.play().catch(() => {}) }, { once: true })
+    }
+    load()
+    new MutationObserver(load).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    if (!reduced) {
+      const tick = () => {
+        const t = hero.currentTime
+        const s = steps.find(([a, b]) => t >= a && t < b)
+        const on = !!s && t > s[0] + 0.3 && t < s[1] - 0.5 && !hero.paused
+        if (s && step.textContent !== s[2] && !step.classList.contains('on')) step.textContent = s[2]
+        step.classList.toggle('on', on && step.textContent === s[2])
+        requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    }
+  }
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
   if (window.Lenis && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {

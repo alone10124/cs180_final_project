@@ -242,3 +242,21 @@ body { transition: background-color 0.3s, color 0.3s; }
 .theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .theme-toggle .sun, :root[data-theme="dark"] .theme-toggle .moon { display: none; }
 :root[data-theme="dark"] .theme-toggle .sun { display: block; }
+
+/* before/after slider */
+.slider { position: relative; }
+.slider img { width: 100%; display: block; border-radius: 8px; }
+.slider .before { position: absolute; inset: 0; height: 100%; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.slider-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.5); pointer-events: none; }
+.slider-handle::after { content: "\2194"; position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; color: #222; font: 18px/36px system-ui, sans-serif; text-align: center; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.slider-label { position: absolute; bottom: var(--space-s); padding: 4px 10px; border-radius: 4px; background: rgba(0,0,0,.55); color: #fff; font: 600 13px/1.4 system-ui, sans-serif; pointer-events: none; }
+.slider-label.left { left: var(--space-s); }
+.slider-label.right { right: var(--space-s); }
+.slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.slider:has(input:focus-visible) .slider-handle::after { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* hero animation */
+.hero-anim { position: relative; }
+.hero-anim video { width: 100%; aspect-ratio: 2 / 1; display: block; border-radius: 0; background: transparent; }
+.hero-step { position: absolute; left: var(--space-s); bottom: var(--space-s); padding: 4px 10px; border-radius: 4px; background: rgba(0,0,0,.55); color: #fff; font: 600 13px/1.4 system-ui, sans-serif; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.hero-step.on { opacity: 1; }
