@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="assets/style.css?v=21">
+<link rel="stylesheet" href="assets/style.css?v=22">
 <script>
   try { document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch (e) {}
 </script>
@@ -30,7 +30,7 @@
     </p>
   </div>
   <figure class="teaser hero-anim">
-    <video data-light="assets/video/hero_light.mp4" data-dark="assets/video/hero_dark.mp4" data-poster-light="assets/img/hero_poster_light.jpg" data-poster-dark="assets/img/hero_poster_dark.jpg" autoplay muted loop playsinline aria-label="Animation: two photos of a gold Christmas ornament each unwrap into a 360-degree panorama, the two are aligned and stitched into one panorama without the photographer, and the result is sharpened"></video>
+    <video data-light="assets/video/hero_light.mp4" data-dark="assets/video/hero_dark.mp4" preload="auto" autoplay muted loop playsinline aria-label="Animation: two photos of a gold Christmas ornament each unwrap into a 360-degree panorama, the two are aligned and stitched into one panorama without the photographer, and the result is sharpened"></video>
     <span class="hero-step" aria-hidden="true"></span>
   </figure>
 </header>
@@ -59,7 +59,8 @@
 
 <p>It is Christmas Eve, and you are sitting by the tree with your friends when you snap a few photos of a shiny ornament. A year later, the memory of that party returns, but those photographs are all you have. Look closely, however, and the Christmas ball reveals a reflection of the entire room. Our project asks whether we can reconstruct that reflected environment as a 3D scene, allowing you to step back inside and relive that happy moment.</p>
 <figure>
-  <img src="assets/img/overview.jpg?v=4" alt="Storyboard: friends gather around a Christmas tree, someone photographs an ornament, later a person wishes to revisit the room, and the phone photo of the ornament becomes a 3D room they can step back into">
+  <img class="only-light" src="assets/img/overview.jpg?v=4" alt="Storyboard: friends gather around a Christmas tree, someone photographs an ornament, later a person wishes to revisit the room, and the phone photo of the ornament becomes a 3D room they can step back into">
+    <img class="only-dark" src="assets/img/overview_dark.jpg" alt="Storyboard: friends gather around a Christmas tree, someone photographs an ornament, later a person wishes to revisit the room, and the phone photo of the ornament becomes a 3D room they can step back into">
   <figcaption><strong>Figure 1. Motivation.</strong> A photo of an ornament on the tree, taken on the day, is enough to step back into the room later.</figcaption>
 </figure>
 
@@ -924,7 +925,7 @@
 </footer>
 
 <script src="assets/lenis.min.js?v=2"></script>
-<script src="assets/project-page-effects.js?v=9"></script>
+<script src="assets/project-page-effects.js?v=10"></script>
 <script src="assets/theme.js?v=1"></script>
 <script src="assets/viewer.js?v=2"></script>
 </body>

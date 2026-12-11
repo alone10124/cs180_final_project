@@ -28,8 +28,11 @@
       const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
       if (hero.dataset.current === theme) return
       const t = hero.currentTime || 0
+      const first = !hero.dataset.current
       hero.dataset.current = theme
-      hero.poster = hero.dataset['poster' + theme[0].toUpperCase() + theme.slice(1)]
+      // First frame while the video loads, the finished panorama when motion is reduced, none on a mid-loop theme switch
+      if (first || reduced) hero.poster = `assets/img/hero_${reduced ? 'poster' : 'start'}_${theme}.jpg`
+      else hero.removeAttribute('poster')
       if (reduced) return
       hero.src = hero.dataset[theme]
       hero.addEventListener('loadedmetadata', () => { hero.currentTime = t; hero.play().catch(() => {}) }, { once: true })

@@ -260,3 +260,6 @@ body { transition: background-color 0.3s, color 0.3s; }
 .hero-anim video { width: 100%; aspect-ratio: 2 / 1; display: block; border-radius: 0; background: transparent; }
 .hero-step { position: absolute; left: var(--space-s); bottom: var(--space-s); padding: 4px 10px; border-radius: 4px; background: rgba(0,0,0,.55); color: #fff; font: 600 13px/1.4 system-ui, sans-serif; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
 .hero-step.on { opacity: 1; }
+
+/* theme-specific images */
+:root:not([data-theme="dark"]) .only-dark, :root[data-theme="dark"] .only-light { display: none; }
